@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق البصريات الحيوية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --accent-primary: #38bdf8;
+            --accent-secondary: #818cf8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 2rem;
+            background-image: radial-gradient(circle at top, #1e293b 0%, #0f172a 60%);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        h1 {
+            font-size: 3rem;
+            background: linear-gradient(to left, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            font-weight: 900;
+        }
+
+        p.subtitle {
+            color: #94a3b8;
+            font-size: 1.2rem;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .menu-card {
+            background-color: var(--card-bg);
+            padding: 3rem 2rem;
+            border-radius: 1.5rem;
+            text-align: center;
+            text-decoration: none;
+            color: white;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .menu-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent-primary);
+            box-shadow: 0 20px 40px -10px rgba(56, 189, 248, 0.3);
+            background-color: #243447;
+        }
+
+        .menu-card h2 {
+            font-size: 2rem;
+            color: var(--accent-primary);
+        }
+
+        .menu-card p {
+            color: #cbd5e1;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+    </style>
+<link rel="stylesheet" href="ultra_style.css">
+</head>
+<body>
+
+    <header>
+        <h1>تطبيق البصريات الحيوية</h1>
+        <p class="subtitle">Biomedical Optics Interactive Learning</p>
+    </header>
+
+    <div class="menu-grid">
+        <!-- Lecture 3 -->
+        <a href="lec3.html" class="menu-card">
+            <div class="icon">⚛️</div>
+            <h2>المحاضرة 3</h2>
+            <p>تفاعل الضوء مع الجزيئات<br><span style="font-size: 0.9em; opacity: 0.8;">Interaction with a Molecule</span></p>
+        </a>
+
+        <!-- Lecture 4 -->
+        <a href="lec4.html" class="menu-card">
+            <div class="icon">🧊</div>
+            <h2>المحاضرة 4</h2>
+            <p>تفاعل الضوء مع المادة الكتلية<br><span style="font-size: 0.9em; opacity: 0.8;">Interaction with Bulk Matter</span></p>
+        </a>
+
+        <!-- Lecture 5 -->
+        <a href="lec5.html" class="menu-card">
+            <div class="icon">🔮</div>
+            <h2>المحاضرة 5</h2>
+            <p>مصير الحالة المثارة والمطيافية<br><span style="font-size: 0.9em; opacity: 0.8;">Excited State Fate & Spectroscopy</span></p>
+        </a>
+
+        <!-- Lecture 8 -->
+        <a href="lec8.html" class="menu-card" style="border-color: var(--photon); box-shadow: 0 0 15px rgba(251, 191, 36, 0.1);">
+            <div class="icon" style="text-shadow: 0 0 10px var(--photon);">⚡</div>
+            <h2 style="color: var(--photon);">المحاضرة 8</h2>
+            <p>أساسيات وتقنيات الليزر الحديثة<br><span style="font-size: 0.9em; opacity: 0.8;">Principles of Lasers</span></p>
+        </a>
+    </div>
+
+    <h2 style="margin-top: 3rem; margin-bottom: 1.5rem; text-align: center; color: var(--accent-primary);">تطبيقات وأجهزة</h2>
+    <div class="menu-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); max-width: 900px; margin: 0 auto;">
+        <!-- Fluorescence Microscope -->
+        <a href="fluorescence_microscope.html" class="menu-card" style="border-color: var(--success);">
+            <div class="icon">🔬</div>
+            <h2 style="color: var(--success);">ميكروسكوب الفلوروسينس</h2>
+            <p>تعرف على تركيب، تطبيقات، وتقنيات الفحص المجهري الفلوري.<br><span style="font-size: 0.9em; opacity: 0.8;">Fluorescence Microscopy</span></p>
+        </a>
+
+        <!-- Conventional Spectrometer -->
+        <a href="spectrometer.html" class="menu-card" style="border-color: var(--photon);">
+            <div class="icon">🌈</div>
+            <h2 style="color: var(--photon);">المطياف التقليدي</h2>
+            <p>تعرف على المكونات الأساسية لمطياف تحليل الطيف الضوئي.<br><span style="font-size: 0.9em; opacity: 0.8;">Conventional Spectrometer</span></p>
+        </a>
+    </div>
+
+    <h2 style="margin-top: 3rem; margin-bottom: 1.5rem; text-align: center; color: var(--accent-secondary);">المراجعة النهائية</h2>
+    <div class="menu-grid" style="grid-template-columns: 1fr; max-width: 900px; margin: 0 auto 3rem auto;">
+        <!-- Comprehensive Quiz -->
+        <a href="comprehensive_quiz.html" class="menu-card" style="border-color: var(--accent-secondary); background: linear-gradient(135deg, rgba(30,41,59,1) 0%, rgba(15,23,42,1) 100%);">
+            <div class="icon" style="font-size: 5rem;">🏆</div>
+            <h2 style="color: var(--accent-secondary); font-size: 2.5rem;">بنك الأسئلة الشامل</h2>
+            <p style="font-size: 1.3rem;">50 English Questions covering all lectures والأجهزة لتقييم مستواك بدقة.<br><span style="font-size: 0.8em; opacity: 0.8;">Comprehensive Ultimate Quiz</span></p>
+        </a>
+    </div>
+
+<script src="ultra_effects.js"></script>
+</body>
+</html>
+

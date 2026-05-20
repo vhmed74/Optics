@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الاختبار الشامل - البصريات الحيوية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="ultra_style.css">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --accent-primary: #38bdf8;
+            --accent-secondary: #818cf8;
+            --success: #22c55e;
+            --error: #ef4444;
+            --photon: #fbbf24;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 2rem;
+            background-image: radial-gradient(circle at top, #1e293b 0%, #0f172a 60%);
+            overflow-x: hidden;
+        }
+
+        nav {
+            width: 100%;
+            max-width: 900px;
+            padding: 1rem 0;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            z-index: 10;
+        }
+
+        nav a {
+            color: var(--accent-primary);
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: var(--accent-secondary);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+            z-index: 10;
+        }
+
+        .quiz-container {
+            max-width: 800px;
+            width: 100%;
+            background-color: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 1.5rem;
+            padding: 3rem 2rem;
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.05);
+            z-index: 10;
+            position: relative;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            height: 10px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .progress-text {
+            text-align: left;
+            font-size: 0.9rem;
+            color: #94a3b8;
+            margin-bottom: 1rem;
+            direction: ltr;
+        }
+
+        /* Question Section */
+        .question-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            line-height: 1.5;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .option-btn {
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 2px solid transparent;
+            border-radius: 0.8rem;
+            padding: 1.2rem;
+            font-size: 1.1rem;
+            color: var(--text-color);
+            text-align: right;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .option-btn:hover {
+            background-color: rgba(56, 189, 248, 0.1);
+            border-color: var(--accent-primary);
+            transform: translateX(-5px);
+        }
+
+        .option-btn.selected {
+            background-color: rgba(129, 140, 248, 0.2);
+            border-color: var(--accent-secondary);
+        }
+
+        .option-btn.correct {
+            background-color: rgba(34, 197, 94, 0.2) !important;
+            border-color: var(--success) !important;
+        }
+
+        .option-btn.wrong {
+            background-color: rgba(239, 68, 68, 0.2) !important;
+            border-color: var(--error) !important;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 2rem;
+        }
+
+        .btn {
+            padding: 0.8rem 2rem;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 2rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: var(--accent-primary);
+            color: #000;
+        }
+
+        .btn:disabled {
+            background: #475569;
+            color: #94a3b8;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .feedback-text {
+            font-size: 1.1rem;
+            font-weight: bold;
+            min-height: 2rem;
+        }
+
+        /* Result Screen */
+        .result-screen {
+            display: none;
+            text-align: center;
+            animation: fadeIn 1s ease;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: conic-gradient(var(--accent-primary) 0%, transparent 0%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 2rem auto;
+            position: relative;
+        }
+
+        .score-circle::before {
+            content: '';
+            position: absolute;
+            width: 130px;
+            height: 130px;
+            background-color: var(--card-bg);
+            border-radius: 50%;
+        }
+
+        .score-text {
+            position: relative;
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--text-color);
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            z-index: 1000;
+            pointer-events: none;
+            animation: fall 3s linear forwards;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="index.html">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            العودة للرئيسية
+        </a>
+        <span style="font-weight: bold; color: #94a3b8;">اختبار نهاية الدورة</span>
+    </nav>
+
+    <header>
+        <h1 class="ultra-title">بنك الأسئلة الشامل</h1>
+        <p style="color: #cbd5e1; font-size: 1.1rem; margin-top: 0.5rem;">86 English MCQs covering all Biomedical Optics topics</p>
+    </header>
+
+    <div class="quiz-container tilt-card" id="quiz-box">
+        <!-- Quiz UI -->
+        <div id="quiz-ui">
+            <div class="progress-text" id="progress-text">Question 1 / 86</div>
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+
+            <div class="question-text" id="question-text">جاري تحميل السؤال...</div>
+            
+            <div class="options-grid" id="options-grid">
+                <!-- Options injected by JS -->
+            </div>
+
+            <div class="controls">
+                <div class="feedback-text" id="feedback-text"></div>
+                <button class="btn btn-ultra" id="action-btn" onclick="handleAction()" disabled>تأكيد الإجابة</button>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div class="result-screen" id="result-screen">
+            <h2 style="font-size: 2.5rem; color: var(--photon); margin-bottom: 2rem;">اكتمل الاختبار!</h2>
+            <div class="score-circle" id="score-circle">
+                <div class="score-text" id="final-score">0%</div>
+            </div>
+            <p style="font-size: 1.5rem; margin-bottom: 2rem;" id="result-message">أحسنت!</p>
+            <button class="btn btn-ultra" onclick="location.reload()">إعادة الاختبار</button>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="ultra_effects.js"></script>
+    <script>
+        // Quiz Data Bank (25 Questions)
+                const quizData = [
+            { q: "At the molecular/atomic level, the size of the particle (a) compared to the wavelength (λ) is ___________.", opts: ["Approximately equal (a ≈ λ)", "Much larger (a >> λ)", "Exactly the same", "Much smaller (a << λ)"], ans: 3 },
+            { q: "An electron transitions to a higher energy level solely when the absorbed photon's energy ___________.", opts: ["Is greater than the energy gap", "Is less than the energy gap", "Matches the kinetic energy of the atom", "Matches the exact energy gap between the levels"], ans: 3 },
+            { q: "Rayleigh scattering is characterized by ___________.", opts: ["A complete loss of photon energy to heat", "An increase in photon wavelength", "An electron dropping to a lower energy state", "No change in photon energy or wavelength"], ans: 3 },
+            { q: "The shift in energy during Raman scattering occurs because the electron ___________.", opts: ["Reverses its spin direction completely", "Is ejected from the atom completely", "Absorbs a second photon simultaneously", "Relaxes back to a different vibrational level than its starting point"], ans: 3 },
+            { q: "During stimulated emission, the emitted photon is perfectly identical to the incident photon in terms of ___________.", opts: ["Energy and phase only", "Direction and polarization only", "Energy only", "Energy, phase, direction, and polarization"], ans: 3 },
+            { q: "For laser amplification to succeed, the system must achieve ___________.", opts: ["Thermal equilibrium", "Spontaneous decay", "Complete photon absorption", "Population Inversion"], ans: 3 },
+            { q: "Unlike elastic scattering, Raman scattering involves ___________.", opts: ["No energy exchange with the molecule", "Complete absorption of the light", "Only macroscopic particles", "A change in the wavelength of the scattered light"], ans: 3 },
+            { q: "A spontaneous emission event happens when an electron ___________.", opts: ["Is forced by an incoming photon to emit light", "Absorbs heat and jumps to a higher state", "Collides with another atom", "Drops to a lower energy level independently, releasing a photon in a random direction"], ans: 3 },
+            { q: "Bulk interactions like refraction typically dominate when the particle size (a) is ___________.", opts: ["Much smaller than the wavelength", "Approaching zero", "Less than the photon's amplitude", "Approximately equal to or greater than the wavelength (λ)"], ans: 3 },
+            { q: "Optical scattering in biological tissue primarily occurs because of ___________.", opts: ["Complete absorption by melanin", "The high temperature of the tissue", "Magnetic fields within the cells", "Mismatches in refractive indices between cellular components"], ans: 3 },
+            { q: "In elastic scattering events, the scattered photon ___________.", opts: ["Loses energy to the tissue", "Gains energy from the tissue", "Is converted into an electron", "Retains its original energy"], ans: 3 },
+            { q: "Snell's Law predicts that light moving into a medium with a higher refractive index will ___________.", opts: ["Bend away from the normal", "Travel in a perfectly straight line", "Reflect completely back", "Bend towards the normal"], ans: 3 },
+            { q: "The Law of Reflection states that the incident angle (θi) and reflected angle (θr) are ___________.", opts: ["Inversely proportional", "Unrelated to each other", "Dependent on the material's color", "Exactly equal"], ans: 3 },
+            { q: "The imaginary part (n_i) of the complex refractive index formula directly quantifies ___________.", opts: ["Refraction", "Transmission", "Scattering", "Absorption"], ans: 3 },
+            { q: "The real part (n_r) of the complex refractive index dictates the medium's ___________.", opts: ["Absorption properties only", "Heat generation rate", "Electrical conductivity", "Refraction and scattering properties"], ans: 3 },
+            { q: "The reflectance (R) between air and a tissue at normal incidence is calculated using the formula ___________.", opts: ["R = n * sin(θ)", "R = I_0 * e^(-αx)", "R = hc/λ", "R = (n-1)² / (n+1)²"], ans: 3 },
+            { q: "Bulk absorption in a semiconductor requires the incident photon to have energy ___________.", opts: ["Lower than the band gap", "Exactly zero", "Equal to the kinetic energy of the nucleus", "Equal to or greater than the band gap"], ans: 3 },
+            { q: "A 'hole' is created in the Valence Band when ___________.", opts: ["A proton is ejected", "The material is cooled down", "Two electrons collide", "An electron absorbs a photon and jumps to the Conduction Band"], ans: 3 },
+            { q: "The exponential decrease in light intensity as it travels through tissue is governed by ___________.", opts: ["Snell's Law", "Planck's Equation", "Law of Reflection", "Beer-Lambert Law"], ans: 3 },
+            { q: "In the formula I_T = I_0 * e^(-αx), the term 'α' specifically represents the ___________.", opts: ["Refractive index", "Wavelength", "Incident intensity", "Absorption coefficient"], ans: 3 },
+            { q: "Melanin is a significant absorber of ___________.", opts: ["Radio waves", "Microwaves", "Far-infrared only", "UV and visible light"], ans: 3 },
+            { q: "Biological tissues feature an 'Optical Window' in the Near-Infrared (NIR) region because ___________.", opts: ["Melanin absorbs NIR perfectly", "Tissue is completely transparent like glass", "NIR causes high-energy ionization", "Absorption by water and hemoglobin is at a minimum"], ans: 3 },
+            { q: "Total Internal Reflection occurs when light travels from a high-index medium to a low-index medium at an angle ___________.", opts: ["Less than the critical angle", "Exactly 0 degrees", "Exactly 90 degrees", "Greater than the critical angle"], ans: 3 },
+            { q: "Refraction at a tissue boundary is primarily caused by ___________.", opts: ["Absorption of photons by the tissue", "The temperature difference", "Magnetic field interference", "A change in the speed of light between the two media"], ans: 3 },
+            { q: "The 'band gap' (Eg) of an insulator is ___________ compared to a semiconductor.", opts: ["Much smaller", "Exactly the same", "Zero", "Much larger"], ans: 3 },
+            { q: "The penetration depth (δ) of light in tissue is defined as the distance at which the intensity drops to ___________.", opts: ["50% of its initial value", "0%", "10% of its initial value", "1/e (~37%) of its initial value"], ans: 3 },
+            { q: "The symbol S0 in the Jablonski diagram designates the ___________.", opts: ["First excited triplet state", "Conduction band", "Ionization level", "Ground singlet state"], ans: 3 },
+            { q: "A Triplet state differs from a Singlet state primarily because it features ___________.", opts: ["Paired (opposite) electron spins", "Zero total spin", "Only protons", "Unpaired (parallel) electron spins"], ans: 3 },
+            { q: "Fluorescence involves a radiative transition between energy states of ___________.", opts: ["Different multiplicities (e.g., T1 to S0)", "Vibrational levels exclusively", "Nuclear states", "The same multiplicity (e.g., S1 to S0)"], ans: 3 },
+            { q: "The typical timescale for Fluorescence emission is roughly ___________.", opts: ["Milliseconds to hours", "Seconds to minutes", "10^-15 seconds", "10^-9 to 10^-7 seconds"], ans: 3 },
+            { q: "Phosphorescence is defined by a radiative transition between states of ___________.", opts: ["The same multiplicity", "The ground state only", "Conduction and valence bands", "Different multiplicity (e.g., T1 to S0)"], ans: 3 },
+            { q: "Phosphorescence has a much longer lifetime than fluorescence because the transition is ___________.", opts: ["Spin-allowed", "Dependent on extreme heat", "Traveling a longer physical distance", "Spin-forbidden"], ans: 3 },
+            { q: "Internal Conversion (IC) describes ___________.", opts: ["A radiative transition between S1 and S0", "A non-radiative transition between DIFFERENT multiplicities", "The emission of a photon", "A non-radiative transition between electronic states of the SAME multiplicity"], ans: 3 },
+            { q: "Intersystem Crossing (ISC) is the pathway responsible for transitioning from ___________.", opts: ["A triplet state to a singlet ground state radiatively", "S2 to S1", "S0 to S1", "A singlet state to a triplet state"], ans: 3 },
+            { q: "Energy dissipated via Vibrational Relaxation is typically released into the environment as ___________.", opts: ["X-ray photons", "Visible light", "Microwave radiation", "Heat (kinetic energy)"], ans: 3 },
+            { q: "The Stokes Shift refers to the empirical observation that emission wavelengths are generally ___________.", opts: ["Shorter than excitation wavelengths", "Exactly equal to excitation wavelengths", "In the ultraviolet range exclusively", "Longer than excitation wavelengths"], ans: 3 },
+            { q: "The primary physical cause of the Stokes Shift is ___________.", opts: ["The gain of energy from the surrounding solvent", "Constructive interference of light waves", "The Doppler effect", "Energy loss via Vibrational Relaxation before emission"], ans: 3 },
+            { q: "According to Kasha's Rule, photon emission generally originates from the ___________.", opts: ["Highest excited vibrational level", "Second excited state (S2)", "Ground state (S0)", "Lowest vibrational level of the first excited state (S1 or T1)"], ans: 3 },
+            { q: "Quantum Yield (Φ) is fundamentally a ratio representing ___________.", opts: ["The energy of the emitted photon over its wavelength", "The speed of light in vacuum over the speed in the medium", "Total heat generated versus light emitted", "The number of photons emitted divided by the number of photons absorbed"], ans: 3 },
+            { q: "The Excitation Filter in a fluorescence microscope is designed to ___________.", opts: ["Magnify the fluorescence signal", "Block the excitation light from reaching the detector", "Split the emission into a spectrum", "Transmit only the specific wavelength needed to excite the fluorophore"], ans: 3 },
+            { q: "A Dichroic Mirror in an epi-fluorescence microscope functions by ___________.", opts: ["Absorbing all incoming light", "Reflecting all light regardless of wavelength", "Refracting light to increase magnification", "Reflecting short excitation wavelengths and transmitting long emission wavelengths"], ans: 3 },
+            { q: "The Emission (Barrier) Filter plays the critical role of ___________.", opts: ["Generating the excitation beam", "Reversing the Stokes shift", "Cooling the biological sample", "Blocking scattered excitation light to reveal the faint fluorescence"], ans: 3 },
+            { q: "A widely used broad-spectrum light source for exciting fluorophores in microscopy is the ___________.", opts: ["Tungsten-halogen lamp", "Infrared LED", "He-Ne laser", "Mercury arc lamp"], ans: 3 },
+            { q: "DAPI is a well-known biological fluorophore typically used for staining ___________.", opts: ["Mitochondria", "Cell membranes", "Proteins directly", "DNA (Nucleus)"], ans: 3 },
+            { q: "Photobleaching is an irreversible process causing the ___________.", opts: ["Temporary dimming of fluorescence", "Conversion of a fluorophore into a phosphorescent molecule", "Cleaning of the optical lenses", "Permanent loss of fluorescence due to photon-induced chemical damage"], ans: 3 },
+            { q: "Epi-fluorescence microscopy is characterized by ___________.", opts: ["Using completely separate lenses for excitation and observation", "Bypassing the use of optical lenses entirely", "Relying on transmitted light through the sample", "Passing both excitation and emission light through the same objective lens"], ans: 3 },
+            { q: "A Spectrometer is primarily an instrument designed to ___________.", opts: ["Magnify cellular structures", "Generate high-power coherent laser beams", "Determine the speed of light in tissue", "Measure the intensity of light as a function of its wavelength"], ans: 3 },
+            { q: "The Entrance Slit of a spectrometer governs the amount of light entering and directly impacts the ___________.", opts: ["Focal length", "Refractive index of the grating", "Scattering coefficient", "Spectral resolution"], ans: 3 },
+            { q: "Narrowing the entrance slit of a spectrometer will typically lead to ___________.", opts: ["Lower resolution and lower intensity", "Higher intensity and lower resolution", "No change in resolution or intensity", "Higher spectral resolution but lower signal intensity"], ans: 3 },
+            { q: "The Collimating Mirror in a spectrometer ensures that the light rays are ___________.", opts: ["Focused into a tight spot on the detector", "Split into a rainbow of colors", "Absorbed completely", "Parallel before they strike the diffraction grating"], ans: 3 },
+            { q: "The dispersion of light into its constituent wavelengths is performed by the ___________.", opts: ["Collimating mirror", "Entrance slit", "Detector array", "Diffraction grating"], ans: 3 },
+            { q: "A Diffraction Grating relies on thousands of microscopic grooves to separate light via ___________.", opts: ["Absorption", "Total internal reflection", "Chemical reactions", "Interference"], ans: 3 },
+            { q: "To record the entire spectrum simultaneously, modern spectrometers place a ___________ at the focal plane.", opts: ["Single photodiode", "Prism", "Eyepiece", "CCD or CMOS array detector"], ans: 3 },
+            { q: "Unlike a spectrophotometer, a simple spectrofluorometer typically requires ___________.", opts: ["Only one monochromator", "No diffraction gratings at all", "Only an absorption filter", "Two monochromators (one for excitation, one for emission)"], ans: 3 },
+            { q: "If a molecule undergoes Intersystem Crossing, it must transition between states with ___________.", opts: ["The exact same energy", "Identical spin directions", "No vibrational levels", "Different spin multiplicities"], ans: 3 },
+            { q: "Phosphorescence is highly unlikely in biological samples under normal conditions because ___________.", opts: ["Biological tissues don't absorb light", "Water blocks all phosphorescence", "The Stokes shift is too small", "Triplet states are easily quenched by oxygen or collisions"], ans: 3 },
+            { q: "The 'S' in the acronym LASER stands for ___________.", opts: ["Spontaneous", "Scattered", "Synchronized", "Stimulated"], ans: 3 },
+            { q: "Which property describes a laser beam's ability to maintain a tight, non-spreading path over long distances?", opts: ["Monochromatic", "Coherence", "Micro-focusable", "Highly Directional"], ans: 3 },
+            { q: "A laser is termed 'Monochromatic' because it ___________.", opts: ["Contains all colors of the visible spectrum", "Only emits in the infrared region", "Changes color based on temperature", "Emits light of a single wavelength or a very narrow spectral band"], ans: 3 },
+            { q: "The property that allows a laser to act as an 'optical scalpel' with massive energy density is its ability to be ___________.", opts: ["Continuous", "Scattered", "Incoherent", "Micro-focusable"], ans: 3 },
+            { q: "Laser light exhibits 'Coherence', meaning all photons share the exact same ___________.", opts: ["Amplitude, mass, and charge", "Speed and absorption rate", "Scattering angle", "Phase, frequency, and direction"], ans: 3 },
+            { q: "The 'Active Medium' in a laser is the component that ___________.", opts: ["Provides the external electrical energy", "Reflects the light back and forth", "Cools the system down", "Determines the specific wavelength of the emitted laser light"], ans: 3 },
+            { q: "The primary goal of the 'Pumping Source' is to ___________.", opts: ["Absorb the generated laser beam", "Focus the beam into a tiny spot", "Maintain thermal equilibrium", "Excite atoms to achieve Population Inversion"], ans: 3 },
+            { q: "The 'Output Coupler' in a laser cavity is essentially a ___________.", opts: ["100% reflective mirror", "Lens that focuses the beam", "Gas tube housing the medium", "Partially reflective mirror that allows a portion of light to escape"], ans: 3 },
+            { q: "Which laser utilizes a gas mixture and emits at 10,600 nm in the mid-infrared region?", opts: ["Nd:YAG Laser", "Argon-ion Laser", "Ti:Sapphire Laser", "CO₂ Laser"], ans: 3 },
+            { q: "The CO₂ laser is exceptionally good at superficial cutting and vaporization because its 10,600 nm wavelength is ___________.", opts: ["Reflected by biological tissue completely", "Absorbed primarily by melanin", "Highly scattered rather than absorbed", "Intensely absorbed by water in the tissue"], ans: 3 },
+            { q: "Compared to the CO₂ laser, the Nd:YAG laser (1064 nm) penetrates tissue ___________.", opts: ["Much less deeply", "Exactly the same", "Not at all, it reflects completely", "Much deeper, due to lower water absorption"], ans: 3 },
+            { q: "A KTP laser (532 nm, green) is created by passing a 1064 nm Nd:YAG beam through a non-linear crystal. This process is called ___________.", opts: ["Intersystem Crossing", "Stimulated Emission", "Spontaneous decay", "Second Harmonic Generation (Frequency Doubling)"], ans: 3 },
+            { q: "The hallmark advantage of a liquid Dye Laser is its ___________.", opts: ["Extreme compactness", "Zero maintenance requirement", "Ability to cut through steel", "Broad tunability across many wavelengths"], ans: 3 },
+            { q: "Which laser is the dominant source for generating ultra-short femtosecond pulses used in multiphoton microscopy?", opts: ["He-Ne Laser", "Dye Laser", "Argon-ion Laser", "Ti:Sapphire Laser"], ans: 3 },
+            { q: "Semiconductor Diode Lasers stand out among other laser types due to their ___________.", opts: ["Requirement for massive water cooling systems", "Inability to be used in medicine", "Emission restricted to the UV range", "Extremely high electrical-to-optical efficiency and compact size"], ans: 3 },
+            { q: "A 'Continuous Wave' (CW) laser delivers its energy ___________.", opts: ["In nanosecond bursts", "In femtosecond flashes", "Only when manually triggered pulse by pulse", "In a steady, uninterrupted output over time"], ans: 3 },
+            { q: "Q-switched lasers are specifically engineered to produce ___________.", opts: ["Continuous beams of low power", "Femtosecond pulses exclusively", "A perfectly white broad spectrum", "Nanosecond pulses with extremely high peak power"], ans: 3 },
+            { q: "The primary dermatological use for Q-switched Nd:YAG lasers is ___________.", opts: ["Continuous tissue welding", "Vaporizing large surface tumors", "Cauterizing major arteries", "Tattoo and pigment removal via photomechanical fragmentation"], ans: 3 },
+            { q: "For a fixed amount of pulse energy, decreasing the pulse duration will result in ___________.", opts: ["A decrease in Peak Power", "No change to Peak Power", "A shift in the wavelength", "A drastic increase in Peak Power"], ans: 3 },
+            { q: "Modern Solid-state 488 nm lasers have largely replaced bulky Argon-ion lasers by utilizing ___________.", opts: ["Liquid dyes that are frequently replaced", "High-pressure gas tubes", "Radioactive isotopes", "Intracavity frequency doubling of a near-IR source"], ans: 3 },
+            { q: "An Optical Parametric Oscillator (OPO) replaces dye lasers by offering solid-state tunability. It works by converting one pump photon into ___________.", opts: ["Heat and sound waves", "An electron and a hole", "A single photon of doubled frequency", "Two photons (Signal and Idler) of different, tunable wavelengths"], ans: 3 },
+            { q: "A Free Electron Laser (FEL) is unique because it lacks a conventional active medium, relying instead on ___________.", opts: ["A highly concentrated liquid dye", "A solid crystal of ruby", "A sealed tube of noble gases", "High-speed electrons oscillating in a magnetic field"], ans: 3 },
+            { q: "In a laser, 'Population Inversion' implies that the number of atoms in the excited state is ___________ the number in the ground state.", opts: ["Less than", "Exactly equal to", "Unrelated to", "Greater than"], ans: 3 },
+            { q: "Mode-locked lasers produce pulses in the range of ___________.", opts: ["Nanoseconds", "Milliseconds", "Seconds", "Picoseconds to femtoseconds"], ans: 3 },
+            { q: "Excimer lasers are predominantly used in LASIK eye surgery because they emit in the ___________.", opts: ["Infrared range, causing deep thermal heating", "Visible range, ensuring perfect alignment", "Microwave range", "Ultraviolet range, allowing precise corneal ablation"], ans: 3 },
+            { q: "A 'Superpulsed' CO₂ laser mode is highly effective for skin resurfacing because it ___________.", opts: ["Melts the tissue continuously", "Operates entirely silently", "Doesn't require electricity", "Prevents excessive thermal damage to surrounding tissue"], ans: 3 },
+            { q: "Which parameter directly defines the 'color' of the laser beam?", opts: ["Power", "Pulse Duration", "Beam divergence", "Wavelength"], ans: 3 },
+            { q: "Low-level laser therapy (LLLT), often utilizing diode lasers, is primarily aimed at ___________.", opts: ["Vaporizing large tumors", "Shattering kidney stones", "Removing dark tattoos", "Promoting wound healing and pain relief without thermal destruction"], ans: 3 },
+            { q: "The concept of 'Thermal Confinement' in laser surgery is achieved by using a laser pulse duration that is ___________.", opts: ["Longer than the thermal relaxation time", "Exactly one second", "Continuous wave", "Shorter than the thermal relaxation time of the target tissue"], ans: 3 },
+            { q: "Which type of pumping is typically used for a Diode (Semiconductor) laser?", opts: ["Optical flashlamps", "Chemical reactions", "Radio frequency fields", "Direct electrical current injection"], ans: 3 }
+        ];
+
+        // Shuffle questions
+        const shuffledQuiz = quizData.sort(() => 0.5 - Math.random());
+        const totalQuestions = shuffledQuiz.length;
+
+        let currentIndex = 0;
+        let score = 0;
+        let selectedOption = null;
+        let isAnswerSubmitted = false;
+
+        // Elements
+        const questionText = document.getElementById('question-text');
+        const optionsGrid = document.getElementById('options-grid');
+        const actionBtn = document.getElementById('action-btn');
+        const feedbackText = document.getElementById('feedback-text');
+        const progressText = document.getElementById('progress-text');
+        const progressBar = document.getElementById('progress-bar');
+        
+        const quizUi = document.getElementById('quiz-ui');
+        const resultScreen = document.getElementById('result-screen');
+        const finalScore = document.getElementById('final-score');
+        const scoreCircle = document.getElementById('score-circle');
+        const resultMessage = document.getElementById('result-message');
+
+        function loadQuestion() {
+            // Reset state
+            selectedOption = null;
+            isAnswerSubmitted = false;
+            feedbackText.innerHTML = '';
+            actionBtn.innerText = 'تأكيد الإجابة';
+            actionBtn.disabled = true;
+
+            // Update Progress
+            progressText.innerText = `السؤال ${currentIndex + 1} من ${totalQuestions}`;
+            progressBar.style.width = `${((currentIndex) / totalQuestions) * 100}%`;
+
+            // Load Data
+            const qData = shuffledQuiz[currentIndex];
+            questionText.innerText = qData.q;
+            optionsGrid.innerHTML = '';
+
+            // Map options to track which one is correct
+            let optionsWithIndex = qData.opts.map((opt, i) => ({ text: opt, isCorrect: (i === qData.ans) }));
+            // Dynamically shuffle options
+            optionsWithIndex = optionsWithIndex.sort(() => 0.5 - Math.random());
+            // Store the new index of the correct answer
+            qData.currentAnsIndex = optionsWithIndex.findIndex(o => o.isCorrect);
+
+            optionsWithIndex.forEach((optObj, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = optObj.text;
+                btn.onclick = () => selectOption(index, btn);
+                optionsGrid.appendChild(btn);
+            });
+        }
+
+        function selectOption(index, btnEl) {
+            if (isAnswerSubmitted) return;
+
+            // Remove selected class from all
+            const buttons = optionsGrid.querySelectorAll('.option-btn');
+            buttons.forEach(b => b.classList.remove('selected'));
+
+            // Add to current
+            btnEl.classList.add('selected');
+            selectedOption = index;
+            actionBtn.disabled = false;
+        }
+
+        function handleAction() {
+            if (!isAnswerSubmitted) {
+                // Submit Answer
+                checkAnswer();
+            } else {
+                // Next Question
+                currentIndex++;
+                if (currentIndex < totalQuestions) {
+                    loadQuestion();
+                } else {
+                    showResults();
+                }
+            }
+        }
+
+        function checkAnswer() {
+            isAnswerSubmitted = true;
+            const qData = shuffledQuiz[currentIndex];
+            const buttons = optionsGrid.querySelectorAll('.option-btn');
+
+            if (selectedOption === qData.currentAnsIndex) {
+                // Correct
+                buttons[selectedOption].classList.add('correct');
+                feedbackText.innerText = 'إجابة صحيحة! ✅';
+                feedbackText.style.color = 'var(--success)';
+                score++;
+            } else {
+                // Wrong
+                buttons[selectedOption].classList.add('wrong');
+                buttons[qData.currentAnsIndex].classList.add('correct');
+                feedbackText.innerText = 'إجابة خاطئة! ❌';
+                feedbackText.style.color = 'var(--error)';
+            }
+
+            if (currentIndex === totalQuestions - 1) {
+                actionBtn.innerText = 'عرض النتيجة النهائية';
+            } else {
+                actionBtn.innerText = 'السؤال التالي ➔';
+            }
+        }
+
+        function showResults() {
+            quizUi.style.display = 'none';
+            resultScreen.style.display = 'block';
+            progressBar.style.width = `100%`;
+
+            const percentage = Math.round((score / totalQuestions) * 100);
+            finalScore.innerText = `${percentage}%`;
+
+            // Animate conic gradient
+            let currentPercentage = 0;
+            const interval = setInterval(() => {
+                currentPercentage++;
+                scoreCircle.style.background = `conic-gradient(var(--accent-primary) ${currentPercentage}%, transparent 0%)`;
+                if (currentPercentage >= percentage) clearInterval(interval);
+            }, 20);
+
+            if (percentage >= 80) {
+                resultMessage.innerText = 'أداء مذهل! أنت خبير في البصريات الحيوية! 🏆';
+                resultMessage.style.color = 'var(--success)';
+                fireConfetti();
+            } else if (percentage >= 50) {
+                resultMessage.innerText = 'عمل جيد! لكن يمكنك المراجعة والمحاولة مجدداً 👍';
+                resultMessage.style.color = 'var(--photon)';
+            } else {
+                resultMessage.innerText = 'تحتاج إلى مراجعة المحاضرات بعناية أكبر 📚';
+                resultMessage.style.color = 'var(--error)';
+            }
+        }
+
+        function fireConfetti() {
+            const colors = ['#38bdf8', '#818cf8', '#fbbf24', '#22c55e', '#c084fc'];
+            for (let i = 0; i < 100; i++) {
+                const conf = document.createElement('div');
+                conf.className = 'confetti';
+                conf.style.left = Math.random() * 100 + 'vw';
+                conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                conf.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                conf.style.animationDelay = Math.random() * 2 + 's';
+                document.body.appendChild(conf);
+            }
+        }
+
+        // Initialize
+        loadQuestion();
+    </script>
+</body>
+</html>

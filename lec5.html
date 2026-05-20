@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المحاضرة 5: مصير الحالة المثارة والمطيافية</title>
+    <!-- Google Fonts for Math and Arabic Text -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a; /* Deep blue-gray */
+            --card-bg: #1e293b;
+            --accent-primary: #38bdf8; /* Light blue neon */
+            --accent-secondary: #c084fc; /* Purple neon */
+            --photon: #fbbf24; /* Yellow for photons */
+            --electron: #ef4444; /* Red for electrons */
+            --success: #22c55e;
+            --error: #ef4444;
+            --level-line: #475569;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --highlight: rgba(251, 191, 36, 0.3); /* yellow highlighter */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--accent-primary);
+        }
+
+        .nav-brand {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--accent-primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-links a {
+            color: var(--text-main);
+            text-decoration: none;
+            margin-right: 1.5rem;
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent-secondary);
+        }
+
+        /* Layout */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Typography & Math */
+        .eng-term {
+            font-family: 'Fira Code', monospace;
+            direction: ltr;
+            display: inline-block;
+            background: rgba(56, 189, 248, 0.1);
+            padding: 0.1rem 0.4rem;
+            border-radius: 4px;
+            color: var(--accent-primary);
+            font-size: 0.9em;
+        }
+
+        .math-block {
+            font-family: 'Fira Code', monospace;
+            background: #000;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            text-align: center;
+            margin: 1rem 0;
+            direction: ltr;
+            font-size: 1.2rem;
+            color: var(--accent-secondary);
+            border: 1px solid var(--level-line);
+        }
+
+        .highlight-text {
+            background-color: var(--highlight);
+            padding: 0 4px;
+            border-radius: 2px;
+            font-weight: bold;
+        }
+
+        h1, h2, h3 {
+            margin-bottom: 1rem;
+        }
+
+        h2 {
+            color: var(--accent-secondary);
+            border-bottom: 2px solid var(--level-line);
+            padding-bottom: 0.5rem;
+            margin-top: 2rem;
+        }
+
+        h3 {
+            color: var(--accent-primary);
+            margin-top: 1.5rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.05);
+            /* Scroll animation properties */
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        .card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .slide-content {
+            background: rgba(0,0,0,0.2);
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            border-right: 4px solid var(--accent-primary);
+            margin-bottom: 1.5rem;
+            direction: ltr; /* English text from slides */
+            text-align: left;
+        }
+        .slide-content p {
+            margin-bottom: 0.75rem;
+        }
+        .slide-content.arabic-trans {
+            direction: rtl;
+            text-align: right;
+            border-right: none;
+            border-left: 4px solid var(--success);
+            background: rgba(34, 197, 94, 0.05);
+        }
+
+        /* Custom UI Controls */
+        .controls-row {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: var(--bg-color);
+            color: var(--accent-primary);
+            border: 1px solid var(--accent-primary);
+            padding: 0.5rem 1.5rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+
+        .btn:hover, .btn.active {
+            background: var(--accent-primary);
+            color: #000;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
+        }
+
+        .btn-sec {
+            border-color: var(--accent-secondary);
+            color: var(--accent-secondary);
+        }
+        .btn-sec:hover, .btn-sec.active {
+            background: var(--accent-secondary);
+            color: #fff;
+            box-shadow: 0 0 15px rgba(192, 132, 252, 0.4);
+        }
+
+        /* Quantum Table */
+        .q-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            direction: ltr;
+        }
+        .q-table th, .q-table td {
+            border: 1px solid var(--level-line);
+            padding: 0.75rem;
+            text-align: center;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.9rem;
+        }
+        .q-table th {
+            background-color: rgba(255,255,255,0.05);
+            color: var(--accent-primary);
+        }
+
+        /* Slider Styles */
+        .slider-container {
+            margin: 1rem 0;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            direction: ltr;
+        }
+
+        .slider-container label {
+            width: 100px;
+            font-family: 'Fira Code', monospace;
+            color: var(--accent-primary);
+            text-align: right;
+        }
+
+        input[type="range"] {
+            flex-grow: 1;
+            appearance: none;
+            height: 6px;
+            background: var(--level-line);
+            border-radius: 3px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent-primary);
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+        }
+
+        /* Interactive Canvas Areas */
+        .canvas-wrapper {
+            background: var(--bg-color);
+            border: 1px solid var(--level-line);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            text-align: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Quiz UI */
+        .question { margin-bottom: 2rem; border-right: 4px solid var(--accent-primary); padding-right: 1rem; }
+        .options { display: flex; flex-direction: column; gap: 0.75rem; }
+        .option { background-color: rgba(255, 255, 255, 0.05); padding: 1rem; border-radius: 0.5rem; cursor: pointer; transition: all 0.2s; border: 1px solid transparent; }
+        .option:hover { background-color: rgba(255, 255, 255, 0.1); border-color: var(--accent-primary); }
+        .option.correct { background-color: rgba(34, 197, 94, 0.2); border-color: var(--success); color: var(--success); }
+        .option.wrong { background-color: rgba(239, 68, 68, 0.2); border-color: var(--error); color: var(--error); }
+        
+        .essay-input { width: 100%; height: 80px; background: rgba(255,255,255,0.05); border: 1px solid var(--level-line); border-radius: 0.5rem; color: white; padding: 1rem; margin-bottom: 1rem; resize: vertical; font-size: 1rem; }
+        .essay-input:focus { outline: none; border-color: var(--accent-primary); }
+        .show-answer-btn { background: var(--card-bg); border: 1px solid var(--accent-primary); color: var(--accent-primary); padding: 0.5rem 1rem; border-radius: 0.5rem; cursor: pointer; transition: all 0.2s; }
+        .show-answer-btn:hover { background: var(--accent-primary); color: #000; font-weight: bold;}
+        .model-answer { margin-top: 1rem; padding: 1rem; background: rgba(34, 197, 94, 0.1); border-right: 4px solid var(--success); border-radius: 0.5rem; display: none; }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card:nth-child(1) { animation-delay: 0.1s; }
+        .card:nth-child(2) { animation-delay: 0.3s; }
+        .card:nth-child(3) { animation-delay: 0.5s; }
+        .card:nth-child(4) { animation-delay: 0.7s; }
+        .card:nth-child(5) { animation-delay: 0.9s; }
+        .card:nth-child(6) { animation-delay: 1.1s; }
+    </style>
+<link rel="stylesheet" href="ultra_style.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" class="nav-brand">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+            Biomed Optics
+        </a>
+        <div class="nav-links">
+            <a href="index.html">الرئيسية</a>
+            <a href="lec3.html">المحاضرة 3</a>
+            <a href="lec4.html">المحاضرة 4</a>
+            <a href="lec5.html" style="color: var(--accent-primary);">المحاضرة 5</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        
+        <header style="text-align: center; margin-bottom: 3rem;">
+            <h1 style="color: var(--accent-primary); font-size: 2.5rem;">2.4 FATE OF EXCITED STATE & SPECTROSCOPY</h1>
+            <p style="color: var(--text-muted); font-size: 1.2rem;">(المحاضرة 5)</p>
+        </header>
+
+        <!-- Section 1: Intro Fate of Excited State -->
+        <section class="card">
+            <h2>مصير الحالة المثارة (FATE OF EXCITED STATE)</h2>
+            <div class="slide-content">
+                <p>This section discusses the <span class="highlight-text">processes</span> that can <span class="highlight-text">take place</span> following an <span class="highlight-text">excitation</span> created by <span class="highlight-text">light absorption</span>, which takes a <span class="highlight-text">molecule</span> to an <span class="highlight-text">excited state</span>.</p>
+                <p>These <span class="highlight-text">processes</span> can be <span class="highlight-text">radiative</span>, where a <span class="highlight-text">photon</span> is emitted (<span class="highlight-text">emission</span>) to bring the <span class="highlight-text">molecule</span> back to the <span class="highlight-text">ground</span> state.</p>
+                <p>They can be <span class="highlight-text">nonradiative</span>, where the <span class="highlight-text">excited state energy</span> is <span class="highlight-text">dissipated</span> as a <span class="highlight-text">heat</span> or in <span class="highlight-text">producing</span> a <span class="highlight-text">chemical reaction</span> (<span class="highlight-text" style="color:#c084fc;">photochemistry</span>). The <span class="highlight-text">return</span> to the <span class="highlight-text">ground</span> state may also <span class="highlight-text">involve</span> a <span class="highlight-text">combination of both</span>.</p>
+            </div>
+            <div class="slide-content arabic-trans">
+                <p>يناقش هذا القسم العمليات التي يمكن أن تحدث بعد الإثارة الناتجة عن امتصاص الضوء، والتي تنقل الجزيء إلى حالة مثارة. يمكن أن تكون هذه العمليات إشعاعية، حيث يتم إصدار فوتون (انبعاث) لإعادة الجزيء إلى حالته الأساسية. ويمكن أن تكون غير إشعاعية، حيث يتم تبديد طاقة الحالة المثارة على شكل حرارة أو في تفاعل كيميائي (الكيمياء الضوئية). قد تتضمن العودة إلى الحالة الأساسية أيضًا مزيجًا من الاثنين.</p>
+            </div>
+        </section>
+
+        <!-- Section 2: Spin States & Quantum Numbers -->
+        <section class="card">
+            <h2>Singlet and Triplet Excited States & Quantum Numbers</h2>
+            
+            <div class="slide-content">
+                <p>Singlet, doublet, and <span class="highlight-text">triplet</span> states differ primarily by the <span class="highlight-text">number of unpaired electrons</span> and <span class="highlight-text">total spin</span> multiplicity (2S + 1) in molecular electronic states, crucial in <span class="highlight-text">spectroscopy</span> and <span class="highlight-text">photochemistry</span>.</p>
+                <ul>
+                    <li><strong>Singlet states</strong> have <span class="highlight-text">all electrons paired</span> (<span class="highlight-text">S = 0, multiplicity = 1</span>), typical for <span class="highlight-text">ground states</span> (S₀) and <span class="highlight-text">excited singlets</span> (S₁) where spins are <span class="highlight-text">antiparallel</span>.</li>
+                    <li><strong>Triplet states</strong> feature <span class="highlight-text">two unpaired electrons</span> with parallel spins (S=1, multiplicity=3), common in <span class="highlight-text">longer-lived</span> excited states after <span class="highlight-text">intersystem crossing</span>.</li>
+                    <li><strong>Doublet states</strong> involve <span class="highlight-text">one unpaired electron</span> (S = 1/2, multiplicity = 2), more relevant to radicals or atomic systems.</li>
+                </ul>
+            </div>
+            <div class="slide-content arabic-trans">
+                <p>تختلف حالات (Singlet) و (Doublet) و (Triplet) بشكل رئيسي بناءً على عدد الإلكترونات غير المزدوجة ومجموع العزوم المغزلية (2S + 1)، وهو أمر بالغ الأهمية في المطيافية والكيمياء الضوئية.</p>
+                <ul style="padding-right: 1.5rem;">
+                    <li><strong>حالات Singlet (الأحادية):</strong> تكون جميع الإلكترونات مزدوجة (S=0 والتعدد=1)، وهو نموذجي للحالة المستقرة (S₀) والمثارة (S₁) حيث تكون العزوم المغزلية متضادة (Antiparallel).</li>
+                    <li><strong>حالات Triplet (الثلاثية):</strong> تتميز بإلكترونين غير مزدوجين بعزوم مغزلية متوازية (S=1 والتعدد=3)، وتكون شائعة في الحالات المثارة الأطول عمراً بعد العبور بين الأنظمة (ISC).</li>
+                    <li><strong>حالات Doublet (الثنائية):</strong> تتضمن إلكتروناً واحداً غير مزدوج (S=1/2 والتعدد=2)، وتكون أكثر صلة بالجذور الحرة أو الأنظمة الذرية.</li>
+                </ul>
+            </div>
+
+            <div class="canvas-wrapper" style="min-height: 250px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                <svg width="300" height="150" viewBox="0 0 300 150" id="spin-svg">
+                    <line x1="50" y1="120" x2="120" y2="120" stroke="var(--level-line)" stroke-width="4" />
+                    <text x="85" y="140" fill="var(--text-muted)" text-anchor="middle" font-family="Fira Code">Ground</text>
+                    <line x1="180" y1="60" x2="250" y2="60" stroke="var(--level-line)" stroke-width="4" />
+                    <text x="215" y="40" fill="var(--text-muted)" text-anchor="middle" font-family="Fira Code">Excited</text>
+                    
+                    <path id="e1-arrow" d="M85,115 L85,75 M75,85 L85,75 L95,85" stroke="var(--electron)" stroke-width="3" fill="none" />
+                    <path id="e2-arrow" d="M85,115 L85,75 M75,85 L85,75 L95,85" stroke="#3b82f6" stroke-width="3" fill="none" />
+                </svg>
+
+                <div class="controls-row">
+                    <!-- Fix: Pass 'this' as the second argument -->
+                    <button id="btn-ground" class="btn active" onclick="setSpinState('ground', this)">Singlet State</button>
+                    <button class="btn" onclick="setSpinState('doublet', this)">Doublet State</button>
+                    <button class="btn btn-sec" onclick="setSpinState('triplet', this)">Triplet State</button>
+                </div>
+                
+                <p id="spin-info" style="margin-top: 1rem; font-weight: bold; color: var(--accent-primary); direction: ltr;">
+                    Singlet: No unpaired electron. Spins antiparallel.
+                </p>
+            </div>
+
+            <h3>Four Quantum Numbers (أعداد الكم الأربعة)</h3>
+            <p style="color:var(--text-muted); margin-bottom:1rem;">أي إلكترون يُعرف بـ (Any electron is defined by):</p>
+            <table class="q-table">
+                <tr>
+                    <th>Number</th>
+                    <th>Symbol</th>
+                    <th>Possible Values</th>
+                    <th>Orbit (n)</th>
+                    <th>Azimuthal (ℓ)</th>
+                    <th>Magnetic (mℓ)</th>
+                    <th>Spin (ms)</th>
+                    <th>Max Electrons</th>
+                </tr>
+                <tr>
+                    <td>Principal Quantum Number</td>
+                    <td>n</td>
+                    <td>1, 2, 3, 4, ...</td>
+                    <td>K (1)</td>
+                    <td>0 = s</td>
+                    <td>0</td>
+                    <td>+1/2, -1/2</td>
+                    <td>2</td>
+                </tr>
+                <tr>
+                    <td>Angular Momentum Quantum Number</td>
+                    <td>ℓ</td>
+                    <td>0, 1, 2, 3, ..., (n-1)</td>
+                    <td>L (2)</td>
+                    <td>0=s, 1=p</td>
+                    <td>0, ±1</td>
+                    <td>+1/2, -1/2</td>
+                    <td>8</td>
+                </tr>
+                <tr>
+                    <td>Magnetic Quantum Number</td>
+                    <td>mℓ</td>
+                    <td>-ℓ, ..., -1, 0, 1, ..., ℓ</td>
+                    <td>M (3)</td>
+                    <td>0=s, 1=p, 2=d</td>
+                    <td>0, ±1, ±2</td>
+                    <td>+1/2, -1/2</td>
+                    <td>18</td>
+                </tr>
+                <tr>
+                    <td>Spin Quantum Number</td>
+                    <td>ms</td>
+                    <td>+1/2, -1/2</td>
+                    <td>N (4)</td>
+                    <td>0=s, 1=p, 2=d, 3=f</td>
+                    <td>0, ±1, ±2, ±3</td>
+                    <td>+1/2, -1/2</td>
+                    <td>32</td>
+                </tr>
+            </table>
+        </section>
+
+        <!-- Section 3: Radiative / Non-Radiative (Jablonski) -->
+        <section class="card">
+            <h2>Radiative Processes (Emission of Light)</h2>
+            <div class="slide-content">
+                <p>In these processes, the <strong>excess energy</strong> is released in the <strong>form of a photon</strong>.</p>
+                
+                <h3><span class="highlight-text">Fluorescence:</span></h3>
+                <ul>
+                    <li><span class="highlight-text">Timing: Fast</span> (typically <span class="highlight-text">10⁻⁹ to 10⁻⁷</span> seconds).</li>
+                    <li><strong>Spin:</strong> The <strong>electron</strong> returns to the <strong>ground</strong> state <span class="highlight-text">from</span> an <span class="highlight-text">excited singlet</span> state (where the electron's spin is still <strong>paired</strong> with its partner in the <strong>ground</strong> state). This transition is <strong><span class="highlight-text">spin-allowed</span></strong> and therefore probable and fast.</li>
+                    <li><strong>Energy:</strong> The <span class="highlight-text">emitted</span> photon <span class="highlight-text">usually</span> has <span style="background-color:#ef4444; color:white; padding:0 4px;">lower</span> <span class="highlight-text">energy</span> (<span class="highlight-text">longer wavelength</span>) than the <span class="highlight-text">absorbed</span> photon due to some energy <span class="highlight-text">loss</span> as heat (Stokes Shift).</li>
+                </ul>
+
+                <h3><span class="highlight-text">Phosphorescence:</span></h3>
+                <ul>
+                    <li><strong>Timing:</strong> <span class="highlight-text">Slow</span> (typically <span class="highlight-text">10⁻³</span> seconds to minutes or even hours).</li>
+                    <li><strong>Spin:</strong> The molecule must first undergo <span class="highlight-text">Intersystem Crossing (ISC)</span> to a <strong>triplet state</strong> (where the electron spins are parallel). The transition from the triplet state back to the singlet ground state is "<strong><span class="highlight-text">spin-forbidden,</span></strong>" making it much <span class="highlight-text">less probable and very slow</span>.</li>
+                    <li><strong>Result:</strong> The <span class="highlight-text">material continues</span> to <span class="highlight-text">glow</span> even after the original light <span class="highlight-text">source</span> is turned <span class="highlight-text">off</span>.</li>
+                </ul>
+            </div>
+            <div class="slide-content arabic-trans">
+                <p>في هذه العمليات، يتم إطلاق الطاقة الزائدة على شكل <strong>فوتون</strong>.</p>
+                <h3 style="color: var(--accent-primary);">الوميض (التبلور الضوئي - Fluorescence):</h3>
+                <ul style="padding-right: 1.5rem;">
+                    <li><strong>التوقيت: سريع جداً</strong> (عادة 10⁻⁹ إلى 10⁻⁷ ثانية).</li>
+                    <li><strong>اللف المغزلي (Spin):</strong> يعود الإلكترون من حالة الإثارة الأحادية (Singlet) إلى الحالة المستقرة (يكون فيها العزم المغزلي مزدوجاً). هذا الانتقال <strong>مسموح مغزلياً (Spin-allowed)</strong> ولذلك يكون محتملاً وسريعاً.</li>
+                    <li><strong>الطاقة:</strong> الفوتون المنبعث يمتلك عادة طاقة <strong>أقل</strong> (وطول موجي أطول) من الفوتون الممتص بسبب فقدان بعض الطاقة كحرارة (إزاحة ستوكس).</li>
+                </ul>
+                <h3 style="color: var(--accent-secondary);">الفسفرة (Phosphorescence):</h3>
+                <ul style="padding-right: 1.5rem;">
+                    <li><strong>التوقيت: بطيء</strong> (عادة 10⁻³ ثانية إلى دقائق أو ساعات).</li>
+                    <li><strong>اللف المغزلي (Spin):</strong> يجب أن يخضع الجزيء أولاً للعبور بين الأنظمة (ISC) ليصبح في الحالة الثلاثية (Triplet) (حيث تصبح العزوم متوازية). الانتقال منها للحالة الأحادية المستقرة هو <strong>ممنوع مغزلياً (Spin-forbidden)</strong>، مما يجعله نادراً وبطيئاً جداً.</li>
+                    <li><strong>النتيجة:</strong> تستمر المادة في التوهج حتى بعد إغلاق مصدر الضوء.</li>
+                </ul>
+            </div>
+
+            <h2>Non-Radiative Processes (Heat or Chemistry)</h2>
+            <div class="slide-content">
+                <p>In these <strong>processes</strong>, the <strong>energy</strong> is <strong>dissipated without</strong> emitting a <strong>photon</strong>.</p>
+                
+                <h3><span class="highlight-text">Vibrational Relaxation:</span></h3>
+                <ul>
+                    <li>This is the most <span class="highlight-text">common</span> and <span class="highlight-text">fastest way to lose energy</span>. An <strong>excited molecule collides</strong> with <strong>surrounding</strong> molecules (solvent) and <strong>transfers</strong> its <strong>excess vibrational</strong> energy as <strong>heat (kinetic</strong> energy). The <strong>molecule</strong> relaxes to the <strong>lowest</strong> vibrational level of the <strong>excited</strong> state.</li>
+                </ul>
+
+                <h3><span class="highlight-text">Internal Conversion (IC):</span></h3>
+                <ul>
+                    <li>The molecule <span class="highlight-text">transitions from</span> a <span class="highlight-text">higher electronic state</span> (e.g., S₂) <span class="highlight-text">to a lower electronic state</span> (e.g., S₁) <span class="highlight-text">without emitting light</span>. The energy is converted into vibrational energy (heat) within the same spin multiplicity.</li>
+                </ul>
+
+                <h3><span class="highlight-text">Intersystem Crossing (ISC):</span></h3>
+                <ul>
+                    <li>A <span class="highlight-text">non-radiative transition between states</span> of <span class="highlight-text">different</span> spin <span class="highlight-text">multiplicity</span> (e.g., <span class="highlight-text">from</span> a <span class="highlight-text">singlet state S₁</span> to <span class="highlight-text">a triplet state T₁</span>). (This is a <strong><span class="highlight-text">"forbidden"</span></strong> transition, but it can <strong>occur</strong> in <strong>molecules</strong> with <span class="highlight-text">heavy atoms or</span> <strong>specific</strong> orbital types. This <span style="border: 2px solid #ef4444; padding:2px; border-radius:4px;">is the gateway to phosphorescence.</span>)</li>
+                </ul>
+            </div>
+            <div class="slide-content arabic-trans">
+                <p>في هذه العمليات، يتم تبديد الطاقة <strong>بدون</strong> انبعاث فوتون (بدون إشعاع).</p>
+                <h3 style="color: var(--accent-primary);">الاسترخاء الاهتزازي (Vibrational Relaxation):</h3>
+                <ul style="padding-right: 1.5rem;">
+                    <li>الطريقة الأسرع والأكثر شيوعاً لفقدان الطاقة. يصطدم الجزيء المثار بالجزيئات المحيطة (كالمذيب) وينقل طاقته الاهتزازية الزائدة كحرارة (طاقة حركية)، ليستقر الجزيء في أدنى مستوى اهتزازي للحالة المثارة.</li>
+                </ul>
+                <h3 style="color: var(--accent-primary);">التحول الداخلي (Internal Conversion - IC):</h3>
+                <ul style="padding-right: 1.5rem;">
+                    <li>ينتقل الجزيء من حالة إلكترونية أعلى (مثل S₂) إلى حالة إلكترونية أدنى (مثل S₁) دون إصدار ضوء. يتم تحويل الطاقة إلى طاقة اهتزازية (حرارة) ضمن نفس التعدد المغزلي.</li>
+                </ul>
+                <h3 style="color: var(--accent-primary);">العبور بين الأنظمة (Intersystem Crossing - ISC):</h3>
+                <ul style="padding-right: 1.5rem;">
+                    <li>انتقال غير إشعاعي بين حالات ذات تعدد مغزلي مختلف (مثلاً من S₁ إلى T₁). هذا الانتقال "ممنوع" ولكنه قد يحدث في الجزيئات التي تحتوي على ذرات ثقيلة أو أنواع مدارية محددة. وهو البوابة لحدوث الفسفرة.</li>
+                </ul>
+            </div>
+
+            <div class="canvas-wrapper" style="min-height: 400px; display: flex; flex-direction: column; align-items: center;">
+                <canvas id="jablonski-canvas" width="600" height="300" style="max-width: 100%; border: 1px solid rgba(255,255,255,0.1); border-radius: 0.5rem; background: #000;"></canvas>
+                
+                <div class="controls-row">
+                    <button class="btn" onclick="triggerJablonski('fluorescence')">Fluorescence Path (Fast)</button>
+                    <button class="btn btn-sec" onclick="triggerJablonski('phosphorescence')">Phosphorescence Path (ISC -> Slow)</button>
+                    <button class="btn" style="border-color: #f59e0b; color: #f59e0b;" onclick="triggerJablonski('ic')">Internal Conversion (IC) & VR</button>
+                </div>
+                <p id="jablonski-desc" style="margin-top: 1rem; min-height: 50px; direction: ltr;"></p>
+            </div>
+        </section>
+
+        <!-- Section 4: Spectroscopy -->
+        <section class="card">
+            <h2>2.5 VARIOUS TYPES OF SPECTROSCOPY</h2>
+            <div class="slide-content">
+                <p><span class="highlight-text">Spectroscopy</span> <u>is the study</u> of how <strong>matter interacts</strong> with <u style="color:#ef4444;">electromagnetic radiation.</u> <strong>Different</strong> types of <strong>spectroscopy</strong> are <span class="highlight-text">used to analyze the composition, structure,</span> and <span class="highlight-text">properties of substances.</span></p>
+            </div>
+            <div class="slide-content arabic-trans">
+                <p>الطيفية هي دراسة كيفية تفاعل المادة مع الإشعاع الكهرومغناطيسي. تُستخدم أنواع مختلفة من الطيفية لتحليل تكوين المواد وبنيتها وخصائصها.</p>
+            </div>
+
+            <h3><span class="highlight-text">Conventional Spectrometers</span></h3>
+            <div class="slide-content">
+                <p>In this case a <strong>dispersive element</strong> such as a <strong>prism</strong> or a <strong>diffraction grating</strong> separates <strong>light</strong> with <strong>different frequencies</strong> into <strong>different spatial directions</strong>. The <strong>intensities</strong> of <strong>spatially dispersed radiation</strong> of <strong>different wavelengths</strong> may be <strong>obtained</strong> by using a <strong>multielement array detector</strong> where <strong>each array detects radiation of a <u style="font-style:italic;">narrow spectral range centered at a specific frequency</u></strong>. This <strong>type of spectrometer</strong> allowing <strong>simultaneous detection of lights of all wavelengths is also referred to as a <span style="font-style:italic;">spectrograph (<span style="color:#ef4444; font-weight:bold;">مطياف</span>)</span></strong>.</p>
+            </div>
+            <div class="slide-content arabic-trans">
+                <p>في هذه الحالة، يقوم عنصر مشتت (مثل المنشور أو محزوز الحيود) بفصل الضوء ذو الترددات المختلفة إلى اتجاهات مكانية مختلفة. يمكن الحصول على شدة الإشعاع المشتت للأطوال الموجية المختلفة باستخدام كاشف مصفوفة متعدد العناصر، حيث يكتشف كل عنصر نطاقاً طيفياً ضيقاً متمركزاً عند تردد محدد. يُشار إلى هذا النوع من المطياف الذي يسمح باكتشاف متزامن للأضواء لجميع الأطوال الموجية باسم "مطياف" (Spectrograph).</p>
+            </div>
+
+            <div class="canvas-wrapper" style="min-height: 250px;">
+                <canvas id="spectrometer-canvas" width="600" height="200" style="max-width: 100%;"></canvas>
+                <div class="controls-row">
+                    <button class="btn active" id="btn-prism" onclick="runPrismAnimation()">Simulate Dispersive Element (Prism)</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Fourier Transform Spectrometers -->
+        <section class="card">
+            <h2>Fourier Transform (FT) Spectrometers</h2>
+            <div class="slide-content">
+                <p>Instead of separating light spatially like a conventional spectrograph, FT spectrometers use a <strong>Michelson Interferometer</strong>. They do not separate the light into individual frequencies before detection. Instead, they produce an <strong>Interferogram</strong>.</p>
+                <p>An interferogram is a signal measured as a function of the path difference between two mirrors in the interferometer. A mathematical operation called <strong>Fourier Transform</strong> is then used to convert this interferogram into a standard spectrum (intensity vs. frequency).</p>
+                <p style="color: var(--accent-primary); margin-top: 0.5rem; font-weight: bold;">Key Advantage: Very fast and accurate, heavily used in FT-IR and FT-Raman (using Nd:YAG lasers).</p>
+            </div>
+            <div class="slide-content arabic-trans">
+                <p>بدلاً من تشتيت الضوء مكانياً (كما في المنشور)، تستخدم مطيافات FT <strong>مقياس التداخل لميكلسون (Michelson Interferometer)</strong> لإنتاج إشارة تسمى (Interferogram). يتم بعد ذلك استخدام تحويل رياضي (Fourier Transform) لتحويل هذه الإشارة إلى طيف عادي. تمتاز هذه التقنية بالسرعة العالية والدقة الشديدة وتستخدم بكثرة في FT-IR و FT-Raman.</p>
+            </div>
+        </section>
+
+        <!-- Section 5: Electronic Absorption -->
+        <section class="card">
+            <h2>2.6 ELECTRONIC ABSORPTION SPECTROSCOPY</h2>
+            <div class="slide-content">
+                <p style="color: #c084fc; font-weight:bold;">Figure 2.8. A linear absorption process</p>
+                <div class="math-block" style="color: #c084fc; font-weight:bold; font-size:1.5rem;">
+                    I(ν) = I₀(ν)e<sup>-αb</sup>
+                </div>
+                <p><span class="highlight-text">The term <strong>b</strong></span> (in cm) is the <span class="highlight-text">optical path length</span> defined by the <span class="highlight-text">length of the absorbing medium</span> through which the <span class="highlight-text">light travels.</span></p>
+                <p style="color: #c084fc; font-weight:bold;">α is the absorption coefficient (cm⁻¹)</p>
+            </div>
+            <div class="slide-content arabic-trans">
+                <p>عملية الامتصاص الخطي تعبر عن نقصان شدة الضوء أثناء مروره خلال وسط ممتص بناءً على قانون بير-لامبرت (Beer-Lambert law):</p>
+                <ul style="padding-right: 1.5rem;">
+                    <li><strong>I(ν):</strong> شدة الضوء النافذ (المنتقل).</li>
+                    <li><strong>I₀(ν):</strong> شدة الضوء الساقط الأصلي.</li>
+                    <li><strong>b:</strong> طول المسار البصري (بالسنتيمتر) ويمثل طول الوسط الممتص الذي يمر خلاله الضوء.</li>
+                    <li><strong>α:</strong> معامل الامتصاص (cm⁻¹).</li>
+                </ul>
+            </div>
+
+            <div class="canvas-wrapper" style="padding: 2rem;">
+                <div style="display: flex; gap: 2rem; align-items: center; justify-content: center; flex-wrap: wrap;">
+                    
+                    <!-- Controls -->
+                    <div style="flex: 1; min-width: 250px;">
+                        <div class="slider-container">
+                            <label>α (coeff):</label>
+                            <input type="range" id="alpha-slider" min="0.1" max="1.5" step="0.1" value="0.5">
+                            <span id="alpha-val" style="width: 40px; text-align: left;" class="eng-term">0.5</span>
+                        </div>
+                        <div class="slider-container">
+                            <label>b (path cm):</label>
+                            <input type="range" id="b-slider" min="0" max="10" step="1" value="5">
+                            <span id="b-val" style="width: 40px; text-align: left;" class="eng-term">5</span>
+                        </div>
+                        <p style="margin-top: 1rem; color: var(--accent-primary); font-weight: bold; direction: ltr;">
+                            I(ν) = <span id="calc-result" class="eng-term">8.2%</span> of I₀(ν)
+                        </p>
+                    </div>
+
+                    <!-- Visual Graph -->
+                    <div style="flex: 1; min-width: 300px; text-align: center;">
+                        <canvas id="absorption-graph" width="300" height="200" style="background: #fff; border: 1px solid var(--level-line);"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Vibrational & Luminescence Spectroscopy -->
+        <section class="card">
+            <h2>Vibrational Spectroscopy & Electronic Luminescence</h2>
+            
+            <div class="slide-content" style="border-right-color: var(--photon);">
+                <h3 style="color: var(--photon); margin-top: 0;">Vibrational Spectroscopy (IR vs Raman)</h3>
+                <p>Used to probe molecular vibrations, providing a "fingerprint" of the molecules.</p>
+                <ul style="margin-top: 0.5rem; padding-left: 1.5rem;">
+                    <li><strong>IR Spectroscopy:</strong> Very <em>sensitive</em>, but highly absorbed by water. <span style="color:var(--error); font-weight:bold;">Poor for aqueous biological samples.</span></li>
+                    <li><strong>Raman Spectroscopy:</strong> Less sensitive, but <strong>water produces a very weak Raman signal</strong>, making it <span style="color:var(--success); font-weight:bold;">ideal for biological and aqueous samples</span>.</li>
+                </ul>
+            </div>
+            <div class="slide-content arabic-trans">
+                <h3 style="color: var(--photon); margin-top: 0;">الطيفية الاهتزازية (IR مقابل Raman)</h3>
+                <p>تستخدم لدراسة الاهتزازات الجزيئية، وتوفر "بصمة" مميزة للجزيئات.</p>
+                <ul style="padding-right: 1.5rem;">
+                    <li><strong>طيفية الأشعة تحت الحمراء (IR):</strong> حساسة جداً، لكن الماء يمتصها بشدة. <span style="color:var(--error); font-weight:bold;">غير مناسبة للعينات البيولوجية المائية.</span></li>
+                    <li><strong>طيفية رامان (Raman):</strong> أقل حساسية، لكن <span style="font-weight:bold;">الماء ينتج إشارة رامان ضعيفة جداً</span>، مما يجعلها <span style="color:var(--success); font-weight:bold;">مثالية للعينات البيولوجية والمائية</span>.</li>
+                </ul>
+            </div>
+
+            <div class="slide-content" style="border-right-color: var(--accent-secondary);">
+                <h3 style="color: var(--accent-secondary); margin-top: 0;">Electronic Luminescence Spectroscopy</h3>
+                <p>Involves the emission of light from an electronically excited state (Fluorescence or Phosphorescence).</p>
+                <p><strong>Fluorescence spectroscopy</strong> is extensively used in biology for <strong>Bioimaging</strong> (e.g., tagging proteins with fluorescent markers) due to its high sensitivity and fast emission rate compared to phosphorescence.</p>
+            </div>
+            <div class="slide-content arabic-trans">
+                <h3 style="color: var(--accent-secondary); margin-top: 0;">طيفية التلألؤ الإلكتروني</h3>
+                <p>تتضمن انبعاث الضوء من حالة مثارة إلكترونياً (الوميض أو الفسفرة).</p>
+                <p>تُستخدم <strong>طيفية الوميض (Fluorescence)</strong> بكثرة في علم الأحياء في <strong>التصوير الحيوي (Bioimaging)</strong> (مثل وسم البروتينات بعلامات فلورية) نظراً لحساسيتها العالية ومعدل انبعاثها السريع مقارنة بالفسفرة.</p>
+            </div>
+        </section>
+
+        <!-- Section 6: Quiz -->
+        <section class="card">
+            <h2>اختبر نفسك (Quiz)</h2>
+            <div id="quiz-container">
+                <div class="question" id="q1">
+                    <p>1. According to the text, which process allows a molecule to transition from a singlet state (S1) to a triplet state (T1)?</p>
+                    <div class="options">
+                        <div class="option" onclick="checkAnswer(this, false, 'q1')">A. Internal Conversion (IC)</div>
+                        <div class="option" onclick="checkAnswer(this, true, 'q1')">B. Intersystem Crossing (ISC)</div>
+                        <div class="option" onclick="checkAnswer(this, false, 'q1')">C. Vibrational Relaxation</div>
+                    </div>
+                </div>
+
+                <div class="question" id="q2">
+                    <p>2. Which of the following is considered "spin-allowed" and therefore fast (10⁻⁹ to 10⁻⁷ seconds)?</p>
+                    <div class="options">
+                        <div class="option" onclick="checkAnswer(this, true, 'q2')">A. Fluorescence</div>
+                        <div class="option" onclick="checkAnswer(this, false, 'q2')">B. Phosphorescence</div>
+                        <div class="option" onclick="checkAnswer(this, false, 'q2')">C. Thermal Dissipation</div>
+                    </div>
+                </div>
+
+                <div class="question" id="q3">
+                    <p>3. In the equation I(ν) = I₀(ν)e⁻ᵅᵇ, what does 'b' represent?</p>
+                    <div class="options">
+                        <div class="option" onclick="checkAnswer(this, false, 'q3')">A. Absorption coefficient</div>
+                        <div class="option" onclick="checkAnswer(this, true, 'q3')">B. Optical path length (in cm)</div>
+                        <div class="option" onclick="checkAnswer(this, false, 'q3')">C. Intensity of light</div>
+                    </div>
+                </div>
+
+                <div class="question" id="q4">
+                    <p>4. (True/False) Triplet states feature two unpaired electrons with parallel spins (S=1, multiplicity=3).</p>
+                    <div class="options">
+                        <div class="option" onclick="checkAnswer(this, true, 'q4')">True</div>
+                        <div class="option" onclick="checkAnswer(this, false, 'q4')">False</div>
+                    </div>
+                </div>
+
+                <div class="question" id="q5">
+                    <p>5. What is the most common and fastest way to lose energy non-radiatively by colliding with solvent molecules?</p>
+                    <div class="options">
+                        <div class="option" onclick="checkAnswer(this, false, 'q5')">A. Intersystem Crossing</div>
+                        <div class="option" onclick="checkAnswer(this, false, 'q5')">B. Fluorescence</div>
+                        <div class="option" onclick="checkAnswer(this, true, 'q5')">C. Vibrational Relaxation</div>
+                    </div>
+                </div>
+
+                <!-- Question 6: FT -->
+                <div class="question" id="q6">
+                    <p>6. How does a Fourier Transform (FT) spectrometer differ from a conventional spectrograph?</p>
+                    <div class="options">
+                        <div class="option" onclick="checkAnswer(this, false, 'q6')">A. It uses a prism to physically separate colors.</div>
+                        <div class="option" onclick="checkAnswer(this, true, 'q6')">B. It uses an interferometer to create an interferogram, which is mathematically converted to a spectrum.</div>
+                        <div class="option" onclick="checkAnswer(this, false, 'q6')">C. It only measures emission, not absorption.</div>
+                    </div>
+                </div>
+
+                <!-- Question 7: IR vs Raman -->
+                <div class="question" id="q7">
+                    <p>7. Why is Raman spectroscopy often preferred over IR spectroscopy for biological (aqueous) samples?</p>
+                    <div class="options">
+                        <div class="option" onclick="checkAnswer(this, false, 'q7')">A. Because Raman is fundamentally much more sensitive than IR.</div>
+                        <div class="option" onclick="checkAnswer(this, true, 'q7')">B. Because water produces a very weak Raman signal, whereas it strongly absorbs IR.</div>
+                        <div class="option" onclick="checkAnswer(this, false, 'q7')">C. Because Raman requires ultraviolet light.</div>
+                    </div>
+                </div>
+            </div>
+            <div id="quiz-result" style="display: none; margin-top: 1rem; font-size: 1.2rem; font-weight: bold; text-align: center; color: var(--accent-primary);"></div>
+        </section>
+
+    </div>
+
+    <!-- JavaScript for Animations and Logic -->
+    <script>
+        // --- 1. Spin States Animation ---
+        // FIX: Passing 'btn' explicitly to avoid event.target errors
+        function setSpinState(state, btn) {
+            const btns = document.querySelectorAll('#spin-svg + .controls-row .btn');
+            btns.forEach(b => b.classList.remove('active'));
+            if (btn) {
+                btn.classList.add('active');
+            } else {
+                // Fallback for initialization
+                document.getElementById('btn-ground').classList.add('active');
+            }
+
+            const e1 = document.getElementById('e1-arrow');
+            const e2 = document.getElementById('e2-arrow');
+            const info = document.getElementById('spin-info');
+
+            const arrowUp = "M85,115 L85,75 M75,85 L85,75 L95,85";
+            const arrowDown = "M85,75 L85,115 M75,105 L85,115 L95,105";
+
+            const excitedY = -60;
+            const shiftX = 130; 
+
+            if (state === 'ground') {
+                e1.setAttribute('d', arrowUp);
+                e2.setAttribute('d', arrowDown);
+                e2.style.transform = `translate(10px, 0px)`; 
+                e2.style.display = 'block';
+                info.innerHTML = "Singlet (Ground S₀): paired, spins antiparallel. S=0, Multiplicity=1";
+                info.style.color = "var(--text-main)";
+            } else if (state === 'doublet') {
+                e1.setAttribute('d', arrowUp);
+                e2.style.display = 'none'; // Only 1 electron
+                info.innerHTML = "Doublet: One unpaired electron. S=1/2, Multiplicity=2";
+                info.style.color = "var(--text-main)";
+            } else if (state === 'triplet') {
+                e1.setAttribute('d', arrowUp);
+                e2.setAttribute('d', arrowUp); // same direction
+                e2.style.transform = `translate(${shiftX}px, ${excitedY}px)`;
+                e2.style.display = 'block';
+                info.innerHTML = "Triplet (Excited T₁): two unpaired electrons, spins parallel. S=1, Multiplicity=3";
+                info.style.color = "var(--accent-secondary)";
+            }
+        }
+
+        // Initialize without error
+        setSpinState('ground', null);
+
+        // --- 2. Jablonski Diagram (Advanced Upgrade) ---
+        const jCanvas = document.getElementById('jablonski-canvas');
+        const jCtx = jCanvas.getContext('2d');
+        let jAnimFrame;
+        let electron = { x: 100, y: 250, targetX: 100, targetY: 250, color: 'var(--electron)', rad: 6, state: 'idle', shake: 0, trail: [] };
+        let photons = [];
+        let heatParticles = [];
+
+        function drawJablonski() {
+            jCtx.clearRect(0, 0, jCanvas.width, jCanvas.height);
+            
+            // Draw Energy Levels with Glow
+            jCtx.shadowBlur = 10;
+            
+            // S0
+            jCtx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
+            jCtx.shadowColor = 'rgba(56, 189, 248, 0.5)';
+            jCtx.lineWidth = 3;
+            jCtx.strokeRect(50, 250, 200, 0);
+            jCtx.fillStyle = 'var(--text-muted)';
+            jCtx.font = 'bold 16px Fira Code';
+            jCtx.fillText('S0 (Ground)', 20, 255);
+            jCtx.lineWidth = 1;
+            jCtx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+            jCtx.shadowBlur = 0;
+            for(let i=1; i<=4; i++) jCtx.strokeRect(50, 250 - i*8, 200, 0);
+
+            // S1
+            jCtx.strokeStyle = 'rgba(192, 132, 252, 0.8)';
+            jCtx.shadowBlur = 10;
+            jCtx.shadowColor = 'rgba(192, 132, 252, 0.5)';
+            jCtx.lineWidth = 3;
+            jCtx.strokeRect(50, 100, 200, 0);
+            jCtx.fillText('S1', 20, 105);
+            jCtx.lineWidth = 1;
+            jCtx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+            jCtx.shadowBlur = 0;
+            for(let i=1; i<=4; i++) jCtx.strokeRect(50, 100 - i*8, 200, 0);
+
+            // T1
+            jCtx.strokeStyle = 'rgba(251, 191, 36, 0.8)';
+            jCtx.shadowBlur = 10;
+            jCtx.shadowColor = 'rgba(251, 191, 36, 0.5)';
+            jCtx.lineWidth = 3;
+            jCtx.strokeRect(350, 140, 150, 0);
+            jCtx.fillText('T1', 320, 145);
+            jCtx.lineWidth = 1;
+            jCtx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+            jCtx.shadowBlur = 0;
+            for(let i=1; i<=3; i++) jCtx.strokeRect(350, 140 - i*8, 150, 0);
+            
+            // Draw Photons (Waves)
+            photons.forEach(p => {
+                jCtx.beginPath();
+                jCtx.moveTo(p.x, p.y);
+                for(let i=0; i<40; i+=2) {
+                    let wx = p.x + p.dx * i;
+                    let wy = p.y + p.dy * i + Math.sin(i*0.5 + p.phase) * 5;
+                    jCtx.lineTo(wx, wy);
+                }
+                jCtx.strokeStyle = p.color;
+                jCtx.shadowBlur = 15;
+                jCtx.shadowColor = p.color;
+                jCtx.lineWidth = 3;
+                jCtx.stroke();
+                p.phase += 0.5;
+                jCtx.shadowBlur = 0;
+            });
+
+            // Draw Heat Particles (VR/IC)
+            heatParticles.forEach(h => {
+                jCtx.beginPath();
+                jCtx.arc(h.x, h.y, h.r, 0, Math.PI*2);
+                jCtx.fillStyle = `rgba(239, 68, 68, ${h.life/20})`;
+                jCtx.fill();
+            });
+
+            // Draw Electron Trail (Motion Path)
+            if (electron.trail.length > 1) {
+                jCtx.beginPath();
+                jCtx.moveTo(electron.trail[0].x, electron.trail[0].y);
+                for(let i=1; i<electron.trail.length; i++) {
+                    jCtx.lineTo(electron.trail[i].x, electron.trail[i].y);
+                }
+                jCtx.strokeStyle = 'rgba(56, 189, 248, 0.5)'; // dashed light blue trail
+                jCtx.lineWidth = 2;
+                jCtx.setLineDash([4, 4]);
+                jCtx.stroke();
+                jCtx.setLineDash([]);
+            }
+
+            // Draw Electron
+            jCtx.beginPath();
+            let drawX = electron.x;
+            let drawY = electron.y;
+            if (electron.shake > 0) {
+                drawX += (Math.random() - 0.5) * electron.shake;
+                drawY += (Math.random() - 0.5) * electron.shake;
+                electron.shake *= 0.9;
+            }
+            jCtx.arc(drawX, drawY, electron.rad, 0, Math.PI*2);
+            jCtx.fillStyle = electron.color;
+            jCtx.shadowBlur = 20;
+            jCtx.shadowColor = electron.color;
+            jCtx.fill();
+            jCtx.shadowBlur = 0;
+        }
+
+        function animateJablonski() {
+            let oldX = electron.x;
+            let oldY = electron.y;
+
+            electron.x += (electron.targetX - electron.x) * 0.08;
+            electron.y += (electron.targetY - electron.y) * 0.08;
+
+            // Record trail if moved significantly
+            if (Math.abs(electron.x - oldX) > 0.5 || Math.abs(electron.y - oldY) > 0.5) {
+                electron.trail.push({x: electron.x, y: electron.y});
+                if (electron.trail.length > 100) electron.trail.shift(); // limit trail length
+            }
+
+            for(let i=photons.length-1; i>=0; i--) {
+                photons[i].x += photons[i].dx * 6;
+                photons[i].y += photons[i].dy * 6;
+                photons[i].life--;
+                if(photons[i].life <= 0) photons.splice(i, 1);
+            }
+
+            for(let i=heatParticles.length-1; i>=0; i--) {
+                heatParticles[i].y -= 1;
+                heatParticles[i].x += (Math.random() - 0.5) * 2;
+                heatParticles[i].life--;
+                if(heatParticles[i].life <= 0) heatParticles.splice(i, 1);
+            }
+
+            if (electron.state === 'heat' && Math.random() > 0.5) {
+                heatParticles.push({x: electron.x, y: electron.y, r: Math.random()*3+1, life: 20});
+            }
+
+            drawJablonski();
+            jAnimFrame = requestAnimationFrame(animateJablonski);
+        }
+
+        animateJablonski();
+
+        function triggerJablonski(type) {
+            const desc = document.getElementById('jablonski-desc');
+            electron.x = 100; electron.y = 250;
+            electron.targetX = 100; electron.targetY = 250;
+            electron.state = 'idle';
+            electron.trail = []; // Clear trail
+            photons = [];
+            heatParticles = [];
+            
+            photons.push({x: 100, y: 350, dx: 0, dy: -1, color: 'var(--accent-primary)', life: 20, phase: 0});
+            
+            setTimeout(() => { 
+                electron.targetY = 68;
+                electron.shake = 10;
+                desc.innerHTML = "<span style='color:var(--accent-primary)'>1. Absorption:</span> إثارة الإلكترون لمستوى S1.";
+            }, 300);
+
+            if (type === 'fluorescence') {
+                setTimeout(() => { 
+                    electron.targetY = 100; 
+                    electron.state = 'heat';
+                    desc.innerHTML = "<span style='color:#ef4444'>2. Vibrational Relaxation (VR):</span> فقد طاقة كحرارة سريعة جداً.";
+                }, 1000); 
+
+                setTimeout(() => { 
+                    electron.state = 'idle';
+                    electron.targetY = 250; 
+                    desc.innerHTML = "<strong style='color:var(--success)'>3. Fluorescence:</strong> عودة سريعة (10⁻⁹s) مع انبعاث فوتون.";
+                    photons.push({x: 100, y: 100, dx: 1, dy: 1, color: 'var(--success)', life: 30, phase: 0});
+                }, 2200);
+
+            } else if (type === 'phosphorescence') {
+                setTimeout(() => { 
+                    electron.targetY = 100; 
+                    electron.state = 'heat';
+                    desc.innerHTML = "<span style='color:#ef4444'>2. VR:</span> فقد طاقة كحرارة.";
+                }, 1000); 
+
+                setTimeout(() => { 
+                    electron.state = 'idle';
+                    electron.targetX = 425; 
+                    electron.targetY = 140;
+                    desc.innerHTML = "<span style='color:var(--photon)'>3. Intersystem Crossing (ISC):</span> انقلاب السبين وانتقال بطيء لـ T1.";
+                }, 2000);
+
+                setTimeout(() => { 
+                    electron.targetY = 250; 
+                    electron.targetX = 100;
+                    desc.innerHTML = "<strong style='color:var(--error)'>4. Phosphorescence:</strong> عودة بطيئة جداً مع انبعاث فوتون أحمر.";
+                    photons.push({x: 425, y: 140, dx: 0, dy: 1, color: 'var(--error)', life: 40, phase: 0});
+                }, 4000);
+
+            } else if (type === 'ic') {
+                setTimeout(() => { 
+                    electron.targetY = 100; 
+                    electron.state = 'heat';
+                    desc.innerHTML = "<span style='color:#ef4444'>2. IC & VR:</span> فقدان الطاقة بالكامل كحرارة بدون انبعاث ضوء.";
+                }, 1000); 
+                setTimeout(() => { electron.targetY = 250; }, 2000);
+                setTimeout(() => { electron.state = 'idle'; }, 3000);
+            }
+        }
+
+        // --- 3. Spectrometer Prism Animation ---
+        const spCanvas = document.getElementById('spectrometer-canvas');
+        const spCtx = spCanvas.getContext('2d');
+        let spFrame;
+        let pLightX = 0;
+
+        function drawSpectrometer() {
+            spCtx.clearRect(0, 0, spCanvas.width, spCanvas.height);
+            
+            // Draw Prism (Dispersive element)
+            spCtx.beginPath();
+            spCtx.moveTo(300, 50);
+            spCtx.lineTo(350, 150);
+            spCtx.lineTo(250, 150);
+            spCtx.closePath();
+            spCtx.fillStyle = 'rgba(255,255,255,0.2)';
+            spCtx.fill();
+            spCtx.strokeStyle = 'white';
+            spCtx.stroke();
+            spCtx.fillStyle = 'white';
+            spCtx.font = '12px Cairo';
+            spCtx.fillText('Prism / Grating', 260, 170);
+
+            // Draw Detector/Slit
+            spCtx.fillStyle = 'var(--card-bg)';
+            spCtx.fillRect(450, 50, 20, 100);
+            spCtx.clearRect(450, 90, 20, 20); // slit opening
+
+            if (pLightX > 0) {
+                spCtx.beginPath();
+                spCtx.moveTo(50, 100);
+                spCtx.lineTo(Math.min(pLightX, 280), 100);
+                spCtx.strokeStyle = 'white';
+                spCtx.lineWidth = 5;
+                spCtx.stroke();
+                spCtx.fillText('Source I₀', 50, 90);
+            }
+
+            if (pLightX > 280) {
+                const colors = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#8b5cf6'];
+                let spread = Math.min((pLightX - 280), 170);
+                colors.forEach((c, i) => {
+                    spCtx.beginPath();
+                    spCtx.moveTo(320, 100);
+                    let endY = 100 + (i - 2.5) * (spread / 5);
+                    spCtx.lineTo(320 + spread, endY);
+                    spCtx.strokeStyle = c;
+                    spCtx.lineWidth = 2;
+                    spCtx.stroke();
+                });
+            }
+        }
+
+        function runPrismAnimation() {
+            pLightX = 0;
+            cancelAnimationFrame(spFrame);
+            function anim() {
+                pLightX += 4;
+                drawSpectrometer();
+                if(pLightX < 500) {
+                    spFrame = requestAnimationFrame(anim);
+                } else {
+                    spCtx.fillStyle = 'white';
+                    spCtx.font = '12px Cairo';
+                    spCtx.fillText('Array Detector', 480, 105);
+                }
+            }
+            anim();
+        }
+        drawSpectrometer();
+
+        // --- 4. Electronic Absorption Chart ---
+        const absCanvas = document.getElementById('absorption-graph');
+        const absCtx = absCanvas.getContext('2d');
+        const aSlider = document.getElementById('alpha-slider');
+        const bSlider = document.getElementById('b-slider');
+        const aVal = document.getElementById('alpha-val');
+        const bVal = document.getElementById('b-val');
+        const calcRes = document.getElementById('calc-result');
+
+        function drawAbsGraph() {
+            const w = absCanvas.width;
+            const h = absCanvas.height;
+            // Draw background exactly like image (white background with black curve)
+            absCtx.fillStyle = '#ffffff';
+            absCtx.fillRect(0, 0, w, h);
+
+            const alpha = parseFloat(aSlider.value);
+            const maxB = 10;
+            const currentB = parseFloat(bSlider.value);
+
+            // Draw curve
+            absCtx.beginPath();
+            
+            for(let x=0; x<=w; x++) {
+                let b_coord = (x / w) * maxB;
+                let I = Math.exp(-alpha * b_coord); 
+                let y = h - (I * (h - 20)); // scale slightly to fit, leaving 20px bottom margin
+                if (x===0) absCtx.moveTo(x, y);
+                else absCtx.lineTo(x, y);
+            }
+            absCtx.strokeStyle = '#000000';
+            absCtx.lineWidth = 2;
+            absCtx.stroke();
+
+            // Draw Axes
+            absCtx.beginPath();
+            absCtx.moveTo(10, 10);
+            absCtx.lineTo(10, h-10);
+            absCtx.lineTo(w-10, h-10);
+            absCtx.strokeStyle = '#000000';
+            absCtx.lineWidth = 2;
+            absCtx.stroke();
+            
+            // Axis labels
+            absCtx.fillStyle = '#000';
+            absCtx.font = '14px serif';
+            absCtx.fillText('I(v)', 15, 30);
+            absCtx.fillText('b', w/2, h - 2);
+
+            // Highlight current B
+            let bx = (currentB / maxB) * w;
+            let currentI = Math.exp(-alpha * currentB);
+            let by = h - (currentI * (h - 20));
+            // Ensure dot is within bounds
+            if(bx < 10) bx = 10;
+            if(bx > w-10) bx = w-10;
+
+            absCtx.beginPath();
+            absCtx.arc(bx, by, 5, 0, Math.PI*2);
+            absCtx.fillStyle = 'red';
+            absCtx.fill();
+
+            // Update texts
+            aVal.innerText = alpha.toFixed(1);
+            bVal.innerText = currentB;
+            calcRes.innerText = (currentI * 100).toFixed(1) + '%';
+        }
+
+        aSlider.addEventListener('input', drawAbsGraph);
+        bSlider.addEventListener('input', drawAbsGraph);
+        drawAbsGraph(); 
+
+        // --- 5. Quiz Logic ---
+        let answeredQuestions = {};
+        const totalQuestions = 7;
+
+        function checkAnswer(element, isCorrect, qId) {
+            if (answeredQuestions[qId]) return;
+            const options = element.parentElement.children;
+            if (isCorrect) element.classList.add('correct');
+            else {
+                element.classList.add('wrong');
+                for (let opt of options) {
+                    if (opt.getAttribute('onclick') && opt.getAttribute('onclick').includes('true')) opt.classList.add('correct');
+                }
+            }
+            answeredQuestions[qId] = isCorrect;
+            updateScore();
+        }
+
+        function updateScore() {
+            if (Object.keys(answeredQuestions).length === totalQuestions) {
+                let score = 0;
+                for (let i = 1; i <= totalQuestions; i++) {
+                    if (answeredQuestions['q'+i] === true) score++;
+                }
+                const resultDiv = document.getElementById('quiz-result');
+                resultDiv.style.display = 'block';
+                resultDiv.innerHTML = `Quiz Completed! 🎉<br> Score: ${score} out of ${totalQuestions}`;
+                if(score === totalQuestions) resultDiv.style.color = 'var(--success)';
+                else if(score >= 3) resultDiv.style.color = 'var(--photon)';
+                else resultDiv.style.color = 'var(--error)';
+            }
+        }
+
+    </script>
+    <script>
+        // --- Intersection Observer for Scroll Animations ---
+        document.addEventListener("DOMContentLoaded", () => {
+            const style = document.createElement('style');
+            style.textContent = `
+                .card { opacity: 0; transform: translateY(40px); transition: all 0.8s ease-out; animation: none !important; }
+                .card.visible { opacity: 1; transform: translateY(0); }
+            `;
+            document.head.appendChild(style);
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if(entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            document.querySelectorAll('.card').forEach(card => observer.observe(card));
+        });
+    </script>
+<script src="ultra_effects.js"></script>
+</body>
+</html>
+

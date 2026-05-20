@@ -1,0 +1,172 @@
+/* --- Ultra Visuals: CSS Variables & Global Enhancements --- */
+
+/* Hide default cursor to use our custom one */
+body {
+    cursor: none;
+}
+
+/* Allow clicking on links with default cursor hidden */
+a, button, input, .card, .prep-step, .technique-box, .option, .interactive-area {
+    cursor: none !important;
+}
+
+/* Custom Cursor */
+.ultra-cursor {
+    width: 8px;
+    height: 8px;
+    background: #fff;
+    border-radius: 50%;
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    z-index: 99999;
+    box-shadow: 0 0 10px 2px var(--accent-primary, #38bdf8);
+    transform: translate(-50%, -50%);
+    transition: width 0.2s, height 0.2s, background 0.2s, box-shadow 0.2s;
+}
+
+.ultra-cursor-aura {
+    width: 40px;
+    height: 40px;
+    border: 1px solid rgba(56, 189, 248, 0.5);
+    border-radius: 50%;
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    z-index: 99998;
+    transform: translate(-50%, -50%);
+    transition: width 0.3s, height 0.3s, border-color 0.3s, background 0.3s ease-out;
+}
+
+/* Cursor hover states */
+.ultra-cursor.hover {
+    width: 12px;
+    height: 12px;
+    background: var(--accent-secondary, #c084fc);
+    box-shadow: 0 0 20px 5px var(--accent-secondary, #c084fc);
+}
+
+.ultra-cursor-aura.hover {
+    width: 60px;
+    height: 60px;
+    border-color: transparent;
+    background: rgba(129, 140, 248, 0.2);
+}
+
+/* Background Canvas */
+#ultra-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: -10;
+    pointer-events: none;
+    background: transparent;
+}
+
+/* 3D Tilt Card Base */
+.tilt-card {
+    transform-style: preserve-3d;
+    transform: perspective(1000px);
+    transition: all 0.5s ease-out;
+}
+
+.tilt-card > * {
+    transform: translateZ(30px); /* Push content forward slightly */
+}
+
+/* Animated Gradient Headers */
+h1.ultra-title {
+    background: linear-gradient(270deg, var(--accent-primary, #38bdf8), var(--accent-secondary, #c084fc), var(--photon, #fbbf24), var(--accent-primary, #38bdf8));
+    background-size: 300% 300%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: gradientShift 5s ease infinite;
+}
+
+@keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* Glowing Pulse Borders for Buttons */
+.btn-ultra {
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+}
+
+.btn-ultra::before {
+    content: '';
+    position: absolute;
+    top: -2px; left: -2px; right: -2px; bottom: -2px;
+    background: linear-gradient(45deg, var(--accent-primary, #38bdf8), var(--accent-secondary, #c084fc), var(--photon, #fbbf24));
+    z-index: -1;
+    border-radius: inherit;
+    filter: blur(8px);
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.btn-ultra:hover::before {
+    opacity: 1;
+    animation: pulseBorder 2s linear infinite;
+}
+
+@keyframes pulseBorder {
+    0% { filter: blur(8px) brightness(1); }
+    50% { filter: blur(12px) brightness(1.5); }
+    100% { filter: blur(8px) brightness(1); }
+}
+
+/* --- Responsive Media Queries --- */
+@media (max-width: 768px) {
+    body {
+        padding: 1rem;
+    }
+    
+    .card {
+        padding: 1.5rem;
+        margin: 1rem 0;
+    }
+
+    h1.ultra-title {
+        font-size: 1.8rem;
+    }
+
+    .slide-content {
+        padding: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .options-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .controls-row, .controls {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1rem;
+    }
+
+    .controls-row button, .controls button {
+        width: 100%;
+    }
+
+    nav {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: center;
+        text-align: center;
+    }
+
+    /* Adjust canvas sizes for mobile if needed */
+    canvas {
+        max-width: 100%;
+        height: auto !important;
+    }
+}

@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المحاضرة 3: تفاعلات الضوء مع الجزيئات</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --accent-primary: #38bdf8;
+            --accent-secondary: #818cf8;
+            --success: #22c55e;
+            --error: #ef4444;
+            --electron: #60a5fa;
+            --photon: #fbbf24;
+            --level-line: #475569;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Navigation Bar */
+        nav {
+            width: 100%;
+            max-width: 1000px;
+            padding: 1rem 0;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--level-line);
+        }
+
+        nav a {
+            color: var(--accent-primary);
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: var(--accent-secondary);
+        }
+
+        nav span {
+            font-weight: bold;
+            color: #94a3b8;
+            background: rgba(255,255,255,0.05);
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeInDown 1s ease;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(to left, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: fadeInUp 1s ease both;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.6), 0 0 15px rgba(56, 189, 248, 0.2);
+        }
+
+        .card h2 {
+            color: var(--accent-primary);
+            border-bottom: 2px solid var(--level-line);
+            padding-bottom: 0.5rem;
+        }
+
+        .explanation-text {
+            font-size: 1.1rem;
+            background-color: rgba(255, 255, 255, 0.05);
+            padding: 1rem;
+            border-right: 4px solid var(--accent-secondary);
+            border-radius: 0.5rem;
+        }
+        
+        .eng-term {
+            font-family: monospace;
+            background: #334155;
+            padding: 0.1rem 0.4rem;
+            border-radius: 0.2rem;
+            color: #cbd5e1;
+            font-size: 0.9em;
+            direction: ltr;
+            display: inline-block;
+        }
+
+        .animation-container {
+            width: 100%;
+            height: 250px;
+            background-color: #0b1120;
+            border-radius: 0.5rem;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .photon {
+            fill: none;
+            stroke: var(--photon);
+            stroke-width: 3;
+            stroke-dasharray: 10 10;
+            animation: flowDash 1s linear infinite;
+        }
+        @keyframes flowDash {
+            to { stroke-dashoffset: -20; }
+        }
+
+        .play-btn {
+            align-self: center;
+            background: linear-gradient(45deg, var(--accent-secondary), var(--accent-primary));
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 2rem;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.2s;
+            box-shadow: 0 4px 15px rgba(56, 189, 248, 0.4);
+        }
+
+        .play-btn:hover {
+            opacity: 0.9;
+            transform: scale(1.05);
+        }
+
+        .play-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Quiz Styles */
+        .quiz-section {
+            margin-top: 2rem;
+            border: 2px dashed var(--accent-secondary);
+        }
+
+        .question {
+            margin-bottom: 1.5rem;
+        }
+
+        .question p {
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .option {
+            background-color: rgba(255, 255, 255, 0.05);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .option:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-color: var(--accent-primary);
+        }
+
+        .option.correct {
+            background-color: rgba(34, 197, 94, 0.2);
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        .option.wrong {
+            background-color: rgba(239, 68, 68, 0.2);
+            border-color: var(--error);
+            color: var(--error);
+        }
+
+        .essay-input { width: 100%; height: 80px; background: rgba(255,255,255,0.05); border: 1px solid var(--level-line); border-radius: 0.5rem; color: white; padding: 1rem; margin-bottom: 1rem; resize: vertical; font-size: 1rem; }
+        .essay-input:focus { outline: none; border-color: var(--accent-primary); }
+        .show-answer-btn { background: var(--card-bg); border: 1px solid var(--accent-primary); color: var(--accent-primary); padding: 0.5rem 1rem; border-radius: 0.5rem; cursor: pointer; transition: all 0.2s; }
+        .show-answer-btn:hover { background: var(--accent-primary); color: #000; font-weight: bold; }
+        .model-answer { margin-top: 1rem; padding: 1rem; background: rgba(34, 197, 94, 0.1); border-right: 4px solid var(--success); border-radius: 0.5rem; display: none; }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Elements inside SVG */
+        .energy-level { stroke: var(--level-line); stroke-width: 3; }
+        .electron { fill: var(--electron); filter: drop-shadow(0 0 5px var(--electron)); }
+        .photon { stroke: var(--photon); stroke-width: 3; fill: none; filter: drop-shadow(0 0 5px var(--photon)); stroke-linecap: round; }
+        .photon-head { fill: var(--photon); }
+        .level-label { fill: #94a3b8; font-family: monospace; font-size: 16px; direction: ltr; }
+
+    </style>
+<link rel="stylesheet" href="ultra_style.css">
+</head>
+<body>
+
+    <nav>
+        <a href="index.html">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            العودة للرئيسية
+        </a>
+        <span>المحاضرة 3</span>
+    </nav>
+
+    <header>
+        <h1>تفاعلات الضوء مع الجزيئات</h1>
+        <p>Interaction of Light with a Molecule (Level 4)</p>
+    </header>
+
+    <div class="container">
+
+        <!-- 0. Electronic vs Vibrational States -->
+        <section class="card" style="animation-delay: 0.05s;">
+            <h2>0. مستويات الطاقة: الإلكترونية مقابل الاهتزازية</h2>
+            <div class="explanation-text">
+                <p>تخيل مستويات الطاقة كدرجات سلم رئيسية (Electronic states) وبين كل درجة وأخرى توجد درجات صغيرة جداً (Vibrational states).</p>
+                <p class="english-trans" style="direction: ltr; text-align: left; color: #cbd5e1; margin-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem;">Imagine energy levels as main staircase steps (Electronic states), and between each step there are very small steps (Vibrational states).</p>
+                <ul style="margin-top: 1rem; margin-right: 1.5rem; list-style-type: square;">
+                    <li><strong style="color: var(--accent-primary);">المستويات الإلكترونية (Electronic States - E):</strong> تمثل طاقة الإلكترونات داخل الجزيء. الفروق بينها <strong>كبيرة</strong> جداً وتتطلب طاقة عالية (مثل الأشعة فوق البنفسجية أو المرئية) للانتقال بينها.
+                    <br><span style="direction: ltr; display: inline-block; color: #cbd5e1; margin-top: 0.25rem;">Represents the energy of electrons within the molecule. Differences between them are very large, requiring high energy (e.g., UV or Visible light) to transition.</span></li>
+                    <li><strong style="color: var(--accent-secondary);">المستويات الاهتزازية (Vibrational States - v):</strong> تمثل طاقة اهتزاز الروابط بين الذرات. الفروق بينها <strong>صغيرة</strong> وتتطلب طاقة منخفضة (مثل الأشعة تحت الحمراء) للانتقال بينها.
+                    <br><span style="direction: ltr; display: inline-block; color: #cbd5e1; margin-top: 0.25rem;">Represents the vibrational energy of bonds between atoms. Differences between them are small, requiring low energy (e.g., Infrared light) to transition.</span></li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Absorption Card -->
+        <section class="card" style="animation-delay: 0.1s;">
+            <h2>1. الامتصاص <span class="eng-term">(Absorption)</span></h2>
+            <div class="explanation-text">
+                <p>تصف عملية الامتصاص انتقال الإلكترون من مستوى طاقة ابتدائي منخفض <span class="eng-term">i</span> إلى مستوى طاقة أعلى <span class="eng-term">f</span>. 
+                يحدث هذا الانتقال عندما يتطابق <strong>فرق الطاقة</strong> بين المستويين تماماً مع طاقة الفوتون الساقط.</p>
+                <p class="english-trans" style="direction: ltr; text-align: left; color: #cbd5e1; margin-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem;">Absorption describes the transition of an electron from a lower initial energy level (i) to a higher energy level (f). This transition occurs when the energy difference exactly matches the energy of the incident photon.</p>
+            </div>
+            
+            <div class="animation-container">
+                <svg viewBox="0 0 400 200" id="svg-absorption">
+                    <!-- Energy Levels -->
+                    <line x1="150" y1="50" x2="350" y2="50" class="energy-level" />
+                    <line x1="150" y1="150" x2="350" y2="150" class="energy-level" />
+                    <text x="360" y="55" class="level-label">Higher Energy (f)</text>
+                    <text x="360" y="155" class="level-label">Lower Energy (i)</text>
+                    
+                    <!-- Electron -->
+                    <circle id="abs-electron" cx="250" cy="150" r="10" class="electron" />
+                    
+                    <!-- Incident Photon -->
+                    <g id="abs-photon" style="opacity: 0;" transform="translate(-50, 150)">
+                        <path d="M 0 0 Q 15 -20 30 0 T 60 0 T 90 0" class="photon" />
+                        <polygon points="90,0 80,-8 80,8" class="photon-head" />
+                        <text x="20" y="-25" fill="var(--photon)" font-size="14" font-family="sans-serif">Incident Photon</text>
+                    </g>
+                </svg>
+            </div>
+            <button class="play-btn" onclick="playAbsorption()">تشغيل حركة الامتصاص</button>
+        </section>
+
+        <!-- Spontaneous Emission Card -->
+        <section class="card" style="animation-delay: 0.2s;">
+            <h2>2. الانبعاث التلقائي <span class="eng-term">(Spontaneous Emission)</span></h2>
+            <div class="explanation-text">
+                <p>تصف عملية الانبعاث التلقائي عودة الجزيء من حالة الإثارة (مستوى الطاقة المرتفع <span class="eng-term">f</span>) إلى حالة طاقة أدنى <span class="eng-term">i</span>، 
+                ويتم ذلك من خلال انبعاث فوتون يحمل طاقة مطابقة لفرق الطاقة بين المستويين. هذه العملية تحدث تلقائياً دون محفز خارجي.</p>
+                <p class="english-trans" style="direction: ltr; text-align: left; color: #cbd5e1; margin-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem;">Spontaneous Emission describes the return of the molecule from an excited state (f) to a lower energy state (i) by emitting a photon with energy equal to the difference between the levels. This occurs spontaneously without an external trigger.</p>
+            </div>
+            
+            <div class="animation-container">
+                <svg viewBox="0 0 400 200" id="svg-spontaneous">
+                    <!-- Energy Levels -->
+                    <line x1="50" y1="50" x2="250" y2="50" class="energy-level" />
+                    <line x1="50" y1="150" x2="250" y2="150" class="energy-level" />
+                    <text x="260" y="55" class="level-label">Higher Energy (f)</text>
+                    <text x="260" y="155" class="level-label">Lower Energy (i)</text>
+                    
+                    <!-- Electron -->
+                    <circle id="spont-electron" cx="150" cy="50" r="10" class="electron" />
+                    
+                    <!-- Emitted Photon -->
+                    <g id="spont-photon" style="opacity: 0;" transform="translate(150, 100) rotate(30)">
+                        <path d="M 0 0 Q 15 -20 30 0 T 60 0 T 90 0" class="photon" />
+                        <polygon points="90,0 80,-8 80,8" class="photon-head" />
+                        <text x="30" y="-20" fill="var(--photon)" font-size="14" font-family="sans-serif">Emitted Photon</text>
+                    </g>
+                </svg>
+            </div>
+            <button class="play-btn" onclick="playSpontaneous()">تشغيل حركة الانبعاث التلقائي</button>
+        </section>
+
+        <!-- Stimulated Emission Card -->
+        <section class="card" style="animation-delay: 0.3s;">
+            <h2>3. الانبعاث المستحث <span class="eng-term">(Stimulated Emission)</span></h2>
+            <div class="explanation-text">
+                <p>الانبعاث المستحث هو عملية انبعاث <strong>أُثيرت (Triggered)</strong> بواسطة فوتون ساقط. 
+                طاقة هذا الفوتون تتطابق مع فرق الطاقة بين المستويين <span class="eng-term">i و f</span>. 
+                بدون هذا الفوتون الساقط بنفس الطاقة، لا يمكن حدوث الانبعاث المستحث، وسيحدث فقط الانبعاث التلقائي. 
+                ينتج عن هذه العملية فوتونان متطابقان ينطلقان معاً.</p>
+                <p class="english-trans" style="direction: ltr; text-align: left; color: #cbd5e1; margin-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem;">Stimulated Emission is an emission process triggered by an incident photon whose energy exactly matches the energy difference between levels i and f. Without this incident photon, stimulated emission cannot occur, only spontaneous emission will. This process results in two identical photons travelling together.</p>
+            </div>
+            
+            <div class="animation-container">
+                <svg viewBox="0 0 400 200" id="svg-stimulated">
+                    <!-- Energy Levels -->
+                    <line x1="150" y1="50" x2="350" y2="50" class="energy-level" />
+                    <line x1="150" y1="150" x2="350" y2="150" class="energy-level" />
+                    <text x="360" y="55" class="level-label">Higher Energy (f)</text>
+                    <text x="360" y="155" class="level-label">Lower Energy (i)</text>
+                    
+                    <!-- Electron -->
+                    <circle id="stim-electron" cx="250" cy="50" r="10" class="electron" />
+                    
+                    <!-- Incident Photon -->
+                    <g id="stim-photon-in" style="opacity: 0;" transform="translate(-50, 50)">
+                        <path d="M 0 0 Q 15 -20 30 0 T 60 0 T 90 0" class="photon" />
+                        <polygon points="90,0 80,-8 80,8" class="photon-head" />
+                        <text x="10" y="-20" fill="var(--photon)" font-size="14" font-family="sans-serif">Incident Photon</text>
+                    </g>
+                    
+                    <!-- Emitted Photons (Two of them) -->
+                    <g id="stim-photons-out" style="opacity: 0;" transform="translate(250, 100)">
+                        <!-- Photon 1 -->
+                        <g transform="translate(0, -20)">
+                            <path d="M 0 0 Q 15 -20 30 0 T 60 0 T 90 0 T 120 0" class="photon" />
+                            <polygon points="120,0 110,-8 110,8" class="photon-head" />
+                        </g>
+                        <!-- Photon 2 -->
+                        <g transform="translate(0, 20)">
+                            <path d="M 0 0 Q 15 -20 30 0 T 60 0 T 90 0 T 120 0" class="photon" />
+                            <polygon points="120,0 110,-8 110,8" class="photon-head" />
+                        </g>
+                        <text x="30" y="45" fill="var(--photon)" font-size="14" font-family="sans-serif">Emitted Photons</text>
+                    </g>
+                </svg>
+            </div>
+            <button class="play-btn" onclick="playStimulated()">تشغيل حركة الانبعاث المستحث</button>
+        </section>
+
+        <!-- Raman Scattering Card -->
+        <section class="card" style="animation-delay: 0.35s;">
+            <h2>4. تشتت رامان <span class="eng-term">(Raman Scattering)</span></h2>
+            <div class="explanation-text">
+                <p>في معظم الأحيان، عندما يصطدم الفوتون بجزيء ولا يمتلك طاقة تكفي لرفعه لمستوى إلكتروني حقيقي، يتم تشتيت الفوتون بنفس طاقته الأصلية (Rayleigh scattering). ولكن بنسبة ضئيلة جداً، يحدث تفاعل غير مرن يسمى <strong>تشتت رامان</strong>، وينقسم إلى نوعين:</p>
+                <p class="english-trans" style="direction: ltr; text-align: left; color: #cbd5e1; margin-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem;">Most of the time, when a photon collides with a molecule without enough energy to raise it to a true electronic level, it scatters elastically with the same original energy (Rayleigh scattering). Rarely, an inelastic scattering known as <strong>Raman Scattering</strong> occurs, which is divided into two types:</p>
+                <ul style="margin-top: 1rem; margin-right: 1.5rem; list-style-type: square;">
+                    <li><strong style="color: var(--error);">Stokes Shift (إزاحة ستوكس):</strong> الجزيء كان في حالة استقرار (v=0)، يمتص جزءاً من طاقة الفوتون ليهتز (v=1)، ويُشتت الفوتون المتبقي بطاقة <strong>أقل</strong> (طول موجي أطول). هذه هي الحالة الغالبة.
+                    <br><span style="direction: ltr; display: inline-block; color: #cbd5e1; margin-top: 0.25rem;">The molecule was in the ground state (v=0), absorbs part of the photon's energy to vibrate (v=1), and scatters the remaining photon with <strong>less</strong> energy (longer wavelength).</span></li>
+                    <li><strong style="color: var(--photon);">Anti-Stokes Shift (إزاحة عكس ستوكس):</strong> الجزيء كان يهتز أصلاً (v=1)، يصطدم به الفوتون فيأخذ طاقة الاهتزاز معه! يُشتت الفوتون بطاقة <strong>أكبر</strong> (طول موجي أقصر) ويعود الجزيء للهدوء (v=0).
+                    <br><span style="direction: ltr; display: inline-block; color: #cbd5e1; margin-top: 0.25rem;">The molecule was already vibrating (v=1), the incident photon takes this vibrational energy away! The photon is scattered with <strong>more</strong> energy (shorter wavelength) and the molecule returns to ground state (v=0).</span></li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Quiz Section -->
+        <section class="card quiz-section" style="animation-delay: 0.4s;">
+            <h2>اختبر نفسك (Quiz) 🧠</h2>
+            
+            <div id="quiz-container">
+                <!-- Question 1 -->
+                <div class="question" id="q1">
+                    <p>1. ما هي العملية التي ينتقل فيها الإلكترون من مستوى طاقة منخفض إلى مستوى طاقة أعلى نتيجة لامتصاص فوتون؟</p>
+                    <div class="options">
+                        <div class="option" onclick="checkAnswer(this, false, 'q1')">أ. الانبعاث التلقائي (Spontaneous Emission)</div>
+                        <div class="option" onclick="checkAnswer(this, true, 'q1')">ب. الامتصاص (Absorption)</div>
+                        <div class="option" onclick="checkAnswer(this, false, 'q1')">ج. الانبعاث المستحث (Stimulated Emission)</div>
+                    </div>
+                </div>
+
+                <!-- Question 2 -->
+                <div class="question" id="q2">
+                    <p>2. كم عدد الفوتونات الناتجة عن عملية "الانبعاث المستحث" (Stimulated Emission)؟</p>
+                    <div class="options">
+                        <div class="option" onclick="checkAnswer(this, false, 'q2')">أ. لا ينتج أي فوتون</div>
+                        <div class="option" onclick="checkAnswer(this, false, 'q2')">ب. فوتون واحد فقط</div>
+                        <div class="option" onclick="checkAnswer(this, true, 'q2')">ج. فوتونان متطابقان</div>
+                    </div>
+                </div>
+
+                <!-- Question 3 -->
+                <div class="question" id="q3">
+                    <p>3. متى يحدث الانبعاث التلقائي (Spontaneous Emission)؟</p>
+                    <div class="options">
+                        <div class="option" onclick="checkAnswer(this, false, 'q3')">أ. عندما يضرب فوتون إلكتروناً في مستوى طاقة منخفض.</div>
+                        <div class="option" onclick="checkAnswer(this, false, 'q3')">ب. فقط بوجود فوتون خارجي محفز.</div>
+                        <div class="option" onclick="checkAnswer(this, true, 'q3')">ج. عندما يعود الجزيء من حالة إثارة لمستوى أدنى تلقائياً بإنبعاث فوتون.</div>
+                    </div>
+                </div>
+                
+                <!-- Question 4 -->
+                <div class="question" id="q4">
+                    <p>4. لكي يحدث انتقال للإلكترون، يشترط أن تكون طاقة الفوتون الساقط:</p>
+                    <div class="options">
+                        <div class="option" onclick="checkAnswer(this, true, 'q4')">أ. مطابقة تماماً لفرق الطاقة بين المستويين.</div>
+                        <div class="option" onclick="checkAnswer(this, false, 'q4')">ب. أكبر بكثير من فرق الطاقة بين المستويين.</div>
+                        <div class="option" onclick="checkAnswer(this, false, 'q4')">ج. مستقلة تماماً عن فرق الطاقة.</div>
+                    </div>
+                </div>
+
+                <!-- Question 5: True/False -->
+                <div class="question" id="q5">
+                    <p>5. (صح أم خطأ): في الانبعاث المستحث، الفوتون المنبعث يمتلك نفس طاقة الفوتون المحفز ونفس اتجاهه.</p>
+                    <div class="options">
+                        <div class="option" onclick="checkAnswer(this, true, 'q5')">أ. صح</div>
+                        <div class="option" onclick="checkAnswer(this, false, 'q5')">ب. خطأ</div>
+                    </div>
+                </div>
+
+                <!-- Question 6: Raman -->
+                <div class="question" id="q6">
+                    <p>6. في تشتت رامان (Stokes Shift)، الفوتون المشتت يمتلك طاقة:</p>
+                    <div class="options">
+                        <div class="option" onclick="checkAnswer(this, true, 'q6')">أ. أقل من الفوتون الساقط (طول موجي أطول).</div>
+                        <div class="option" onclick="checkAnswer(this, false, 'q6')">ب. أكبر من الفوتون الساقط.</div>
+                        <div class="option" onclick="checkAnswer(this, false, 'q6')">ج. مساوية تماماً للفوتون الساقط.</div>
+                    </div>
+                </div>
+
+                <!-- Question 7: Anti-Stokes -->
+                <div class="question" id="q7">
+                    <p>7. متى يحدث تشتت (Anti-Stokes Shift)؟</p>
+                    <div class="options">
+                        <div class="option" onclick="checkAnswer(this, false, 'q7')">أ. عندما يعطي الفوتون كل طاقته للجزيء.</div>
+                        <div class="option" onclick="checkAnswer(this, true, 'q7')">ب. عندما يكتسب الفوتون طاقة إضافية من جزيء كان في حالة اهتزاز مسبق (v=1).</div>
+                        <div class="option" onclick="checkAnswer(this, false, 'q7')">ج. عندما لا يتغير طول موجة الفوتون.</div>
+                    </div>
+                </div>
+
+                <!-- Question 8: Essay/Compare -->
+                <div class="question" id="q8">
+                    <p>8. (سؤال مقالي): قارن باختصار بين الانبعاث التلقائي والانبعاث المستحث من حيث التدخل الخارجي وعدد الفوتونات الناتجة.</p>
+                    <textarea class="essay-input" placeholder="اكتب إجابتك هنا..."></textarea>
+                    <button class="show-answer-btn" onclick="toggleAnswer('ans8', 'q8')">إظهار الإجابة النموذجية</button>
+                    <div class="model-answer" id="ans8">
+                        <strong>الإجابة النموذجية:</strong><br>
+                        - <strong>الانبعاث التلقائي:</strong> يحدث تلقائياً دون تدخل فوتون خارجي، وينتج عنه إطلاق <strong>فوتون واحد</strong>.<br>
+                        - <strong>الانبعاث المستحث:</strong> يتطلب وجود فوتون خارجي (محفز) بطاقة مطابقة لفرق مستويات الطاقة، وينتج عنه <strong>فوتونان متطابقان</strong>.
+                    </div>
+                </div>
+            </div>
+            <div id="quiz-result" style="display: none; margin-top: 1rem; font-size: 1.2rem; font-weight: bold; text-align: center; color: var(--accent-primary);"></div>
+        </section>
+
+    </div>
+
+    <script>
+        // Simple animation engine using requestAnimationFrame
+        function animateEl(el, duration, draw, onComplete) {
+            let start = performance.now();
+            requestAnimationFrame(function animate(time) {
+                let timeFraction = (time - start) / duration;
+                if (timeFraction > 1) timeFraction = 1;
+                
+                // Ease-in-out timing function
+                let progress = timeFraction < .5 ? 2 * timeFraction * timeFraction : -1 + (4 - 2 * timeFraction) * timeFraction;
+                
+                draw(progress);
+                if (timeFraction < 1) {
+                    requestAnimationFrame(animate);
+                } else if(onComplete) {
+                    onComplete();
+                }
+            });
+        }
+
+        // 1. Absorption Animation
+        let absIsAnimating = false;
+        function playAbsorption() {
+            if (absIsAnimating) return;
+            absIsAnimating = true;
+            
+            const photon = document.getElementById('abs-photon');
+            const electron = document.getElementById('abs-electron');
+            
+            // Reset state
+            photon.style.opacity = '1';
+            electron.setAttribute('cy', '150');
+            photon.setAttribute('transform', 'translate(-10, 150)');
+
+            // Animate Photon moving towards electron
+            animateEl(photon, 1500, (p) => {
+                let x = -10 + (160 * p); // move right
+                photon.setAttribute('transform', `translate(${x}, 150)`);
+            }, () => {
+                // Photon disappears
+                photon.style.opacity = '0';
+                
+                // Electron jumps up
+                animateEl(electron, 500, (p) => {
+                    let y = 150 - (100 * p); // move up
+                    electron.setAttribute('cy', y);
+                }, () => {
+                    absIsAnimating = false;
+                });
+            });
+        }
+
+        // 2. Spontaneous Emission Animation
+        let spontIsAnimating = false;
+        function playSpontaneous() {
+            if (spontIsAnimating) return;
+            spontIsAnimating = true;
+            
+            const photon = document.getElementById('spont-photon');
+            const electron = document.getElementById('spont-electron');
+            
+            // Reset state
+            photon.style.opacity = '0';
+            electron.setAttribute('cy', '50');
+            photon.setAttribute('transform', 'translate(150, 100) rotate(30)');
+
+            // Electron drops down
+            animateEl(electron, 500, (p) => {
+                let y = 50 + (100 * p); // move down
+                electron.setAttribute('cy', y);
+            }, () => {
+                // Photon appears and flies away
+                photon.style.opacity = '1';
+                animateEl(photon, 1500, (p) => {
+                    let x = 150 + (100 * p); 
+                    let y = 100 + (100 * p);
+                    photon.setAttribute('transform', `translate(${x}, ${y}) rotate(30)`);
+                }, () => {
+                    photon.style.opacity = '0';
+                    spontIsAnimating = false;
+                });
+            });
+        }
+
+        // 3. Stimulated Emission Animation
+        let stimIsAnimating = false;
+        function playStimulated() {
+            if (stimIsAnimating) return;
+            stimIsAnimating = true;
+            
+            const photonIn = document.getElementById('stim-photon-in');
+            const photonsOut = document.getElementById('stim-photons-out');
+            const electron = document.getElementById('stim-electron');
+            
+            // Reset state
+            photonIn.style.opacity = '1';
+            photonsOut.style.opacity = '0';
+            electron.setAttribute('cy', '50');
+            photonIn.setAttribute('transform', 'translate(0, 50)');
+            photonsOut.setAttribute('transform', 'translate(250, 100)');
+
+            // Photon approaches
+            animateEl(photonIn, 1500, (p) => {
+                let x = 0 + (150 * p); 
+                photonIn.setAttribute('transform', `translate(${x}, 50)`);
+            }, () => {
+                // Photon in disappears, electron drops
+                photonIn.style.opacity = '0';
+                
+                animateEl(electron, 500, (p) => {
+                    let y = 50 + (100 * p); 
+                    electron.setAttribute('cy', y);
+                }, () => {
+                    // Two photons out appear and fly away
+                    photonsOut.style.opacity = '1';
+                    animateEl(photonsOut, 1500, (p) => {
+                        let x = 250 + (150 * p);
+                        photonsOut.setAttribute('transform', `translate(${x}, 100)`);
+                    }, () => {
+                        photonsOut.style.opacity = '0';
+                        stimIsAnimating = false;
+                    });
+                });
+            });
+        }
+
+        // Quiz Logic
+        let answeredQuestions = {};
+        const totalQuestions = 8;
+
+        function checkAnswer(element, isCorrect, qId) {
+            // If already answered this question, do nothing
+            if (answeredQuestions[qId]) return;
+
+            const options = element.parentElement.children;
+            
+            // Highlight the selected one
+            if (isCorrect) {
+                element.classList.add('correct');
+            } else {
+                element.classList.add('wrong');
+                // Highlight the correct one too
+                for (let opt of options) {
+                    if (opt.getAttribute('onclick') && opt.getAttribute('onclick').includes('true')) {
+                        opt.classList.add('correct');
+                    }
+                }
+            }
+
+            answeredQuestions[qId] = isCorrect;
+            updateScore();
+        }
+
+        function toggleAnswer(ansId, qId) {
+            const ansDiv = document.getElementById(ansId);
+            ansDiv.style.display = ansDiv.style.display === 'block' ? 'none' : 'block';
+            if (!answeredQuestions[qId]) {
+                answeredQuestions[qId] = true; // Mark as done since they saw the answer
+                updateScore();
+            }
+        }
+
+        function updateScore() {
+            // Check if all answered
+            if (Object.keys(answeredQuestions).length === totalQuestions) {
+                let score = 0;
+                for (let i = 1; i <= 7; i++) {
+                    if (answeredQuestions['q'+i] === true) score++;
+                }
+                const resultDiv = document.getElementById('quiz-result');
+                resultDiv.style.display = 'block';
+                resultDiv.innerHTML = `لقد أنهيت الاختبار بنجاح! 🎉<br> نتيجتك في الأسئلة الاختيارية: ${score} من 7`;
+                
+                if(score === 7) {
+                    resultDiv.style.color = 'var(--success)';
+                } else if(score >= 3) {
+                    resultDiv.style.color = 'var(--photon)';
+                } else {
+                    resultDiv.style.color = 'var(--error)';
+                }
+            }
+        }
+    </script>
+    <script>
+        // --- Intersection Observer for Scroll Animations ---
+        document.addEventListener("DOMContentLoaded", () => {
+            const style = document.createElement('style');
+            style.textContent = `
+                .card { opacity: 0; transform: translateY(40px); transition: all 0.8s ease-out; animation: none !important; }
+                .card.visible { opacity: 1; transform: translateY(0); }
+            `;
+            document.head.appendChild(style);
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if(entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            document.querySelectorAll('.card').forEach(card => observer.observe(card));
+        });
+    </script>
+<script src="ultra_effects.js"></script>
+</body>
+</html>
+

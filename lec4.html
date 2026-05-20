@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المحاضرة 4: تفاعل الضوء مع المادة الكتلية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --accent-primary: #38bdf8;
+            --accent-secondary: #818cf8;
+            --success: #22c55e;
+            --error: #ef4444;
+            --photon: #fbbf24;
+            --level-line: #475569;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        nav {
+            width: 100%;
+            max-width: 1000px;
+            padding: 1rem 0;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--level-line);
+        }
+
+        nav a {
+            color: var(--accent-primary);
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: var(--accent-secondary);
+        }
+
+        nav span {
+            font-weight: bold;
+            color: #94a3b8;
+            background: rgba(255,255,255,0.05);
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeInDown 1s ease;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(to left, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            animation: fadeInUp 1s ease both;
+        }
+
+        .card h2 {
+            color: var(--accent-primary);
+            border-bottom: 2px solid var(--level-line);
+            padding-bottom: 0.5rem;
+        }
+
+        .explanation-text {
+            font-size: 1.1rem;
+            background-color: rgba(255, 255, 255, 0.05);
+            padding: 1rem;
+            border-right: 4px solid var(--accent-secondary);
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .formula-box {
+            text-align: center;
+            font-size: 1.5rem;
+            font-family: 'Times New Roman', serif;
+            color: var(--photon);
+            background: #0b1120;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin: 1rem 0;
+            direction: ltr;
+        }
+
+        .eng-term {
+            font-family: monospace;
+            background: #334155;
+            padding: 0.1rem 0.4rem;
+            border-radius: 0.2rem;
+            color: #cbd5e1;
+            font-size: 0.9em;
+            direction: ltr;
+            display: inline-block;
+        }
+
+        .interactive-area {
+            background-color: #0b1120;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        canvas {
+            background: #1e293b;
+            border-radius: 0.5rem;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            gap: 1.5rem;
+            width: 100%;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        input[type="range"] {
+            width: 200px;
+            accent-color: var(--accent-primary);
+        }
+
+        .value-display {
+            font-weight: bold;
+            color: var(--accent-primary);
+            font-family: monospace;
+            font-size: 1.2rem;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Quiz */
+        .quiz-section { border: 2px dashed var(--accent-secondary); }
+        .question { margin-bottom: 1.5rem; }
+        .question p { font-weight: bold; font-size: 1.2rem; margin-bottom: 1rem; }
+        .options { display: flex; flex-direction: column; gap: 0.75rem; }
+        .option { background-color: rgba(255, 255, 255, 0.05); padding: 1rem; border-radius: 0.5rem; cursor: pointer; transition: all 0.2s; border: 1px solid transparent; }
+        .option:hover { background-color: rgba(255, 255, 255, 0.1); border-color: var(--accent-primary); }
+        .option.wrong { background-color: rgba(239, 68, 68, 0.2); border-color: var(--error); color: var(--error); }
+        
+        .essay-input { width: 100%; height: 80px; background: rgba(255,255,255,0.05); border: 1px solid var(--level-line); border-radius: 0.5rem; color: white; padding: 1rem; margin-bottom: 1rem; resize: vertical; font-size: 1rem; }
+        .essay-input:focus { outline: none; border-color: var(--accent-primary); }
+        .show-answer-btn { background: var(--card-bg); border: 1px solid var(--accent-primary); color: var(--accent-primary); padding: 0.5rem 1rem; border-radius: 0.5rem; cursor: pointer; transition: all 0.2s; }
+        .show-answer-btn:hover { background: var(--accent-primary); color: #000; font-weight: bold;}
+        .model-answer { margin-top: 1rem; padding: 1rem; background: rgba(34, 197, 94, 0.1); border-right: 4px solid var(--success); border-radius: 0.5rem; display: none; }
+        
+        /* Flowing SVG Line */
+        .photon-flow {
+            stroke-dasharray: 10 10;
+            animation: flowDash 1s linear infinite;
+        }
+        @keyframes flowDash {
+            to { stroke-dashoffset: -20; }
+        }
+    </style>
+<link rel="stylesheet" href="ultra_style.css">
+</head>
+<body>
+
+    <nav>
+        <a href="index.html">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            العودة للرئيسية
+        </a>
+        <span>المحاضرة 4</span>
+    </nav>
+
+    <header>
+        <h1>تفاعل الضوء مع المادة الكتلية</h1>
+        <p>Interaction of Light with a Bulk Matter</p>
+    </header>
+
+    <div class="container">
+
+        <!-- 1. Size Relative to Wavelength -->
+        <section class="card" style="animation-delay: 0.1s;">
+            <h2>1. حجم المادة بالنسبة للطول الموجي</h2>
+            <div class="explanation-text" style="padding: 0; background: transparent; border: none;">
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    <div style="background: rgba(255,255,255,0.05); padding: 1rem; border-right: 4px solid var(--accent-secondary); border-radius: 0.5rem;">
+                        <h3 style="color: var(--photon); margin-bottom: 0.5rem; direction: ltr; text-align: left;">Molecular Level (a &Lt; λ)</h3>
+                        <p>عندما تكون أبعاد المادة (a) أصغر بكثير من الطول الموجي للضوء (λ)، يحدث التفاعل على المستوى الجزيئي أو الذري الفردي.</p>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.05); padding: 1rem; border-right: 4px solid var(--accent-secondary); border-radius: 0.5rem;">
+                        <h3 style="color: var(--photon); margin-bottom: 0.5rem; direction: ltr; text-align: left;">Bulk Level (a ≈ λ or a &Gt; λ)</h3>
+                        <p>عندما تكون أبعاد المادة مقاربة أو أكبر من الطول الموجي، تُحكم التفاعلات بالخصائص الكتلية المجمعة (Bulk properties) مثل الانكسار والتشتت.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="interactive-area">
+                <div id="size-visual" style="height: 150px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 1rem;">
+                    <!-- Visual changes via JS -->
+                </div>
+                <div class="controls">
+                    <div class="control-group">
+                        <label>تغيير حجم المادة (a)</label>
+                        <input type="range" id="size-slider" min="1" max="100" value="10">
+                        <span class="value-display" id="size-text" style="direction: ltr;">a &Lt; λ (Molecular)</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Reflection and Refraction -->
+        <section class="card" style="animation-delay: 0.2s;">
+            <h2>2. الانعكاس والانكسار <span class="eng-term">(Reflection & Refraction)</span></h2>
+            <div class="explanation-text" style="padding: 0; background: transparent; border: none;">
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    <div style="background: rgba(255,255,255,0.05); padding: 1rem; border-right: 4px solid var(--accent-secondary); border-radius: 0.5rem;">
+                        <h3 style="color: var(--photon); margin-bottom: 0.5rem; direction: ltr; text-align: left;">Reflection: θ<sub>i</sub> = θ<sub>r</sub></h3>
+                        <p><strong>الانعكاس:</strong> هو ارتداد الضوء عن السطح. الزاوية التي يسقط بها الضوء (Incident angle) تساوي دائماً زاوية الانعكاس (Reflected angle).</p>
+                        <p class="english-trans" style="direction: ltr; text-align: left; color: #cbd5e1; margin-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem;"><strong>Reflection:</strong> is the bouncing back of light from a surface. The angle at which light strikes (Incident angle) is always equal to the Reflected angle.</p>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.05); padding: 1rem; border-right: 4px solid var(--accent-secondary); border-radius: 0.5rem;">
+                        <h3 style="color: var(--photon); margin-bottom: 0.5rem; direction: ltr; text-align: left;">Refraction & Snell's Law</h3>
+                        <p><strong>الانكسار:</strong> هو انحناء مسار الضوء عند انتقاله بين وسطين مختلفين في الكثافة الضوئية نتيجة تغير سرعته. يُحسب بقانون سنيل (Snell's Law):</p>
+                        <p class="english-trans" style="direction: ltr; text-align: left; color: #cbd5e1; margin-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem;"><strong>Refraction:</strong> is the bending of light's path when it travels between two media with different optical densities due to a change in its speed. It is calculated using Snell's Law:</p>
+                        <div class="formula-box" style="margin: 0.5rem 0; padding: 0.5rem;">n<sub>1</sub> sin(θ<sub>1</sub>) = n<sub>2</sub> sin(θ<sub>2</sub>)</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="interactive-area">
+                <canvas id="snell-canvas" width="500" height="300"></canvas>
+                <div class="controls">
+                    <div class="control-group">
+                        <label>زاوية السقوط (θ₁)</label>
+                        <input type="range" id="theta-slider" min="0" max="80" value="45">
+                        <span class="value-display" id="theta-val">45°</span>
+                    </div>
+                    <div class="control-group">
+                        <label>معامل انكسار الوسط الثاني (n₂)</label>
+                        <input type="range" id="n2-slider" min="1" max="2.5" step="0.1" value="1.5">
+                        <span class="value-display" id="n2-val">1.5</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Reflectance & Refractive Index -->
+        <section class="card" style="animation-delay: 0.3s;">
+            <h2>3. الانعكاسية ومعامل الانكسار المعقد</h2>
+            <div class="explanation-text" style="padding: 0; background: transparent; border: none;">
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    <div style="background: rgba(255,255,255,0.05); padding: 1rem; border-right: 4px solid var(--accent-secondary); border-radius: 0.5rem;">
+                        <h3 style="color: var(--photon); margin-bottom: 0.5rem; direction: ltr; text-align: left;">Reflectance (Normal Incidence)</h3>
+                        <p><strong>الانعكاسية (R):</strong> عند السقوط العمودي للضوء (Normal Incidence) من الهواء إلى نسيج (Tissue) بمعامل انكسار <span class="eng-term">n<sub>R</sub></span>، يُحسب الانعكاس بالمعادلة:</p>
+                        <p class="english-trans" style="direction: ltr; text-align: left; color: #cbd5e1; margin-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem;"><strong>Reflectance (R):</strong> For normal incidence of light from air to a tissue with refractive index n<sub>R</sub>, reflection is calculated by the equation:</p>
+                        <div class="formula-box" style="margin: 0.5rem 0; padding: 0.5rem;">R = [ (n<sub>R</sub> - 1) / (n<sub>R</sub> + 1) ]²</div>
+                        <p style="font-size: 0.9em; opacity: 0.8;">أما في حالة السقوط المائل (Oblique Incidence) فتُستخدم معادلات فرينل المعقدة والمظللة بالدائرة الحمراء.</p>
+                        <p class="english-trans" style="direction: ltr; text-align: left; color: #cbd5e1; font-size: 0.9em; margin-top: 0.25rem;">For oblique incidence, the more complex Fresnel equations (highlighted in the red circle) are used.</p>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.05); padding: 1rem; border-right: 4px solid var(--accent-secondary); border-radius: 0.5rem;">
+                        <h3 style="color: var(--photon); margin-bottom: 0.5rem; direction: ltr; text-align: left;">Complex Refractive Index</h3>
+                        <p>بالقرب من نقطة الرنين، يصبح معامل الانكسار كمية معقدة (Complex Quantity): <span class="eng-term" style="font-size: 1.1em;">n = n<sub>r</sub> + i n<sub>i</sub></span></p>
+                        <p class="english-trans" style="direction: ltr; text-align: left; color: #cbd5e1; margin-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem;">Near the resonance point, the refractive index becomes a Complex Quantity: n = n<sub>r</sub> + i n<sub>i</sub></p>
+                        <ul style="margin-top: 0.5rem;">
+                            <li><strong>n<sub>r</sub> (Real part):</strong> الجزء الحقيقي، وهو المسؤول عن <strong>الانكسار والتشتت (Refraction & Scattering)</strong>.
+                            <br><span style="direction: ltr; display: inline-block; color: #cbd5e1; margin-top: 0.25rem;">The real part is responsible for Refraction & Scattering.</span></li>
+                            <li><strong>n<sub>i</sub> (Imaginary part):</strong> الجزء التخيلي، وهو المسؤول عن <strong>امتصاص الضوء (Absorption)</strong>.
+                            <br><span style="direction: ltr; display: inline-block; color: #cbd5e1; margin-top: 0.25rem;">The imaginary part is responsible for Light Absorption.</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="interactive-area">
+                <div class="controls">
+                    <div class="control-group">
+                        <label>معامل انكسار النسيج (n<sub>R</sub>)</label>
+                        <input type="range" id="nr-slider" min="1" max="3" step="0.01" value="1.5">
+                        <span class="value-display" id="nr-val" style="color: white;">1.5</span>
+                    </div>
+                    <div class="control-group">
+                        <label>نسبة الانعكاس (Reflectance R)</label>
+                        <span class="value-display" id="r-val" style="font-size: 2rem; color: var(--error);">4.00%</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Bulk Absorption -->
+        <section class="card" style="animation-delay: 0.4s;">
+            <h2>4. الامتصاص الكتلي وفجوة الطاقة <span class="eng-term">(Absorption & Band Gap)</span></h2>
+            <div class="explanation-text" style="padding: 0; background: transparent; border: none;">
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    <div style="background: rgba(255,255,255,0.05); padding: 1rem; border-right: 4px solid var(--accent-secondary); border-radius: 0.5rem;">
+                        <h3 style="color: var(--photon); margin-bottom: 0.5rem; direction: ltr; text-align: left;">Bulk Absorption</h3>
+                        <p>يحدث الامتصاص الكتلي عن طريق نقل طاقة الفوتون الساقط إلى المادة. يتم تحفيز إلكترون من <strong>حزمة التكافؤ (Valence Band)</strong> إلى <strong>حزمة التوصيل (Conduction Band)</strong> عبر فجوة الطاقة (Band Gap).</p>
+                        <p class="english-trans" style="direction: ltr; text-align: left; color: #cbd5e1; margin-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem;">Bulk absorption occurs by transferring the incident photon's energy to the material. An electron is excited from the Valence Band to the Conduction Band across the Band Gap.</p>
+                        <div class="formula-box" style="margin: 0.5rem 0; padding: 0.5rem;">Condition: hc / λ > E<sub>g</sub></div>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.05); padding: 1rem; border-right: 4px solid var(--accent-secondary); border-radius: 0.5rem;">
+                        <h3 style="color: var(--photon); margin-bottom: 0.5rem; direction: ltr; text-align: left;">Energy Transfer</h3>
+                        <p>ماذا يحدث للطاقة الممتصة؟ تتحول إلى طاقة داخلية (إثارة إلكترونية أو حرارة). ثم يمكن أن تُفقد هذه الطاقة بطريقتين:</p>
+                        <p class="english-trans" style="direction: ltr; text-align: left; color: #cbd5e1; margin-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem;">What happens to the absorbed energy? It converts into internal energy (electronic excitation or heat). This energy can then be lost in two ways:</p>
+                        <ul style="margin-top: 0.5rem;">
+                            <li>إعادة الانبعاث كفوتونات ذات طاقة أقل <strong>(Radiative processes)</strong>.
+                            <br><span style="direction: ltr; display: inline-block; color: #cbd5e1; margin-top: 0.25rem;">Re-emission as lower energy photons (Radiative processes).</span></li>
+                            <li>التشتت كطاقة حرارية <strong>(Non-radiative processes)</strong>.
+                            <br><span style="direction: ltr; display: inline-block; color: #cbd5e1; margin-top: 0.25rem;">Dissipation as thermal energy (Non-radiative processes).</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="interactive-area">
+                <svg viewBox="0 0 400 250" width="100%" max-width="500px" id="abs-band-svg">
+                    <!-- Bands -->
+                    <rect x="100" y="200" width="200" height="40" fill="#334155" />
+                    <text x="310" y="225" fill="#94a3b8" style="direction: ltr;">Valence Band</text>
+                    
+                    <rect x="100" y="50" width="200" height="40" fill="#334155" />
+                    <text x="310" y="75" fill="#94a3b8" style="direction: ltr;">Conduction Band</text>
+                    
+                    <line x1="100" y1="200" x2="100" y2="90" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4" />
+                    <text x="70" y="150" fill="#cbd5e1" style="direction: ltr;">E_g</text>
+
+                    <!-- Electron -->
+                    <circle id="band-electron" cx="200" cy="220" r="8" fill="var(--electron)" />
+                    <!-- Hole (hidden initially) -->
+                    <circle id="band-hole" cx="200" cy="220" r="8" fill="transparent" stroke="var(--electron)" stroke-dasharray="2" style="opacity: 0;" />
+
+                    <!-- Photon -->
+                    <g id="band-photon" transform="translate(0, 220)">
+                        <path d="M 0 0 Q 15 -15 30 0 T 60 0 T 90 0" stroke="var(--photon)" stroke-width="3" fill="none" class="photon-flow" />
+                        <polygon points="90,0 80,-8 80,8" fill="var(--photon)" />
+                    </g>
+                </svg>
+                <button onclick="playBandAbsorption()" style="padding: 0.5rem 1.5rem; background: var(--accent-primary); color: #000; font-weight: bold; border-radius: 2rem; border: none; cursor: pointer;">تشغيل الحركة</button>
+            </div>
+        </section>
+
+        </section>
+
+        <!-- 4.5 Scattering & Dispersion -->
+        <section class="card" style="animation-delay: 0.45s;">
+            <h2>4.5 التشتت والتشتت اللوني <span class="eng-term">(Scattering & Dispersion)</span></h2>
+            <div class="explanation-text" style="padding: 0; background: transparent; border: none;">
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    <div style="background: rgba(255,255,255,0.05); padding: 1rem; border-right: 4px solid var(--accent-secondary); border-radius: 0.5rem;">
+                        <h3 style="color: var(--photon); margin-bottom: 0.5rem; direction: ltr; text-align: left;">Scattering (التشتت)</h3>
+                        <p>عندما يصطدم الضوء بجسيمات أو عدم تجانس في المادة (Inhomogeneities)، يتم إعادة توجيه مسار الضوء في اتجاهات مختلفة دون أن يُمتص أو يتغير طوله الموجي (Elastic Scattering). هذه الظاهرة مسؤولة عن:</p>
+                        <p class="english-trans" style="direction: ltr; text-align: left; color: #cbd5e1; margin-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem;">When light strikes particles or inhomogeneities in a material, its path is redirected in different directions without being absorbed or changing its wavelength (Elastic Scattering). This phenomenon is responsible for:</p>
+                        <ul style="margin-top: 0.5rem; margin-right: 1.5rem;">
+                            <li>انتشار الضوء في الأنسجة الحيوية (Tissue Scattering).
+                            <br><span style="direction: ltr; display: inline-block; color: #cbd5e1; margin-top: 0.25rem;">Propagation of light in biological tissues (Tissue Scattering).</span></li>
+                            <li>رؤية الأجسام غير المضيئة، ولون السماء الأزرق (Rayleigh Scattering).
+                            <br><span style="direction: ltr; display: inline-block; color: #cbd5e1; margin-top: 0.25rem;">Visibility of non-luminous objects, and the blue color of the sky (Rayleigh Scattering).</span></li>
+                        </ul>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.05); padding: 1rem; border-right: 4px solid var(--accent-secondary); border-radius: 0.5rem;">
+                        <h3 style="color: var(--photon); margin-bottom: 0.5rem; direction: ltr; text-align: left;">Dispersion (التشتت اللوني)</h3>
+                        <p>يحدث عندما يعتمد <strong>معامل الانكسار (n)</strong> على <strong>الطول الموجي (λ)</strong> للضوء. بمعنى أن الألوان المختلفة تنكسر بزوايا مختلفة داخل المادة.</p>
+                        <p class="english-trans" style="direction: ltr; text-align: left; color: #cbd5e1; margin-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem;">Occurs when the <strong>Refractive Index (n)</strong> depends on the <strong>Wavelength (λ)</strong> of light. This means different colors refract at different angles inside the material.</p>
+                        <p>أشهر مثال على ذلك هو المنشور الزجاجي (Prism) الذي يحلل الضوء الأبيض إلى ألوان الطيف المختلفة لأن كل لون له (n) خاص به داخل الزجاج.</p>
+                        <p class="english-trans" style="direction: ltr; text-align: left; color: #cbd5e1; margin-top: 0.25rem;">The most famous example is the glass prism, which disperses white light into its spectral colors because each color has its own (n) within the glass.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Transmission and Attenuation -->
+        <section class="card" style="animation-delay: 0.5s;">
+            <h2>5. النفاذية والتوهين <span class="eng-term">(Transmission)</span></h2>
+            <div class="explanation-text" style="padding: 0; background: transparent; border: none;">
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    <div style="background: rgba(255,255,255,0.05); padding: 1rem; border-right: 4px solid var(--accent-secondary); border-radius: 0.5rem;">
+                        <h3 style="color: var(--photon); margin-bottom: 0.5rem; direction: ltr; text-align: left;">Transmission & Attenuation</h3>
+                        <p><strong>النفاذية (Transmission):</strong> تقل شدة الإشعاع النافذ باستمرار (Attenuation) مع زيادة المسافة المقطوعة داخل المادة الكتلية (<span class="eng-term">x</span>).</p>
+                        <p>ويعتمد هذا التوهين على معامل الامتصاص (<span class="eng-term">α</span>) المميز لكل مادة.</p>
+                        <div class="formula-box" style="margin: 0.5rem 0; padding: 0.5rem;">I<sub>T</sub> = I<sub>0</sub> e<sup>-αx</sup></div>
+                    </div>
+                </div>
+            </div>
+            <div class="interactive-area">
+                <div style="width: 100%; height: 150px; background: linear-gradient(to left, transparent, var(--photon)); opacity: 1;" id="light-beam"></div>
+                <div class="controls">
+                    <div class="control-group">
+                        <label>معامل الامتصاص (α)</label>
+                        <input type="range" id="alpha-slider" min="0" max="1" step="0.05" value="0.2">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quiz Section -->
+        <section class="card quiz-section" style="animation-delay: 0.6s;">
+            <h2>اختبر نفسك (Quiz) 🧠</h2>
+            
+            <div id="quiz-container">
+                <div class="question" id="q1">
+                    <p>1. ماذا يحدث للتفاعلات عندما يكون حجم المادة مقارباً أو أكبر من الطول الموجي (a &approx; λ)؟</p>
+                    <div class="options">
+                        <div class="option" onclick="checkAnswer(this, false, 'q1')">أ. التفاعلات تحدث على المستوى الذري فقط.</div>
+                        <div class="option" onclick="checkAnswer(this, true, 'q1')">ب. التفاعلات تُحكم بالخصائص الكتلية (Bulk properties) كمعامل الانكسار.</div>
+                        <div class="option" onclick="checkAnswer(this, false, 'q1')">ج. لا يحدث أي تفاعل.</div>
+                    </div>
+                </div>
+
+                <div class="question" id="q2">
+                    <p>2. في معادلة معامل الانكسار المعقد (n = n_r + i n_i)، ماذا يمثل الجزء التخيلي (n_i)؟</p>
+                    <div class="options">
+                        <div class="option" onclick="checkAnswer(this, true, 'q2')">أ. امتصاص الضوء (Absorption).</div>
+                        <div class="option" onclick="checkAnswer(this, false, 'q2')">ب. التشتت (Scattering).</div>
+                        <div class="option" onclick="checkAnswer(this, false, 'q2')">ج. الانكسار (Refraction).</div>
+                    </div>
+                </div>
+
+                <div class="question" id="q3">
+                    <p>3. حسب قانون الانعكاس، ما هي العلاقة بين زاوية السقوط وزاوية الانعكاس؟</p>
+                    <div class="options">
+                        <div class="option" onclick="checkAnswer(this, true, 'q3')">أ. متساويتان (θ_i = θ_r).</div>
+                        <div class="option" onclick="checkAnswer(this, false, 'q3')">ب. زاوية السقوط أكبر دائماً.</div>
+                        <div class="option" onclick="checkAnswer(this, false, 'q3')">ج. تحددها فجوة الطاقة.</div>
+                    </div>
+                </div>
+
+                <div class="question" id="q4">
+                    <p>4. ما هو الشرط اللازم لانتقال الإلكترون من حزمة التكافؤ إلى حزمة التوصيل (Bulk Absorption)؟</p>
+                    <div class="options">
+                        <div class="option" onclick="checkAnswer(this, false, 'q4')">أ. أن تكون طاقة الفوتون أقل من فجوة الطاقة (Eg).</div>
+                        <div class="option" onclick="checkAnswer(this, true, 'q4')">ب. أن تكون طاقة الفوتون الساقط مساوية أو أكبر من فجوة الطاقة (hc/λ > Eg).</div>
+                        <div class="option" onclick="checkAnswer(this, false, 'q4')">ج. أن يكون معامل الامتصاص مساوياً للصفر.</div>
+                    </div>
+                </div>
+
+                <div class="question" id="q5">
+                    <p>5. (صح أم خطأ): كلما زادت مسافة اختراق الضوء للمادة (x)، زادت شدة الإشعاع النافذ (I_T).</p>
+                    <div class="options">
+                        <div class="option" onclick="checkAnswer(this, false, 'q5')">أ. صح</div>
+                        <div class="option" onclick="checkAnswer(this, true, 'q5')">ب. خطأ (تقل الشدة أسياً)</div>
+                    </div>
+                </div>
+
+                <!-- Question 6: Essay -->
+                <div class="question" id="q6">
+                    <p>6. (سؤال مقالي): كيف يفسر "قانون سنيل" انحناء الضوء عند انتقاله من الهواء إلى الماء؟</p>
+                    <textarea class="essay-input" placeholder="اكتب إجابتك هنا..."></textarea>
+                    <button class="show-answer-btn" onclick="toggleAnswer('ans6', 'q6')">إظهار الإجابة النموذجية</button>
+                    <div class="model-answer" id="ans6">
+                        <strong>الإجابة النموذجية:</strong><br>
+                        يفسر قانون سنيل ذلك بأن الضوء يغير سرعته عند الانتقال بين وسطين مختلفي الكثافة الضوئية. 
+                        بما أن معامل انكسار الماء أكبر من الهواء، فإن الضوء يتباطأ وينكسر (ينحني) مقترباً من العمود المقام.
+                    </div>
+                </div>
+
+                <!-- Question 7: Comparison -->
+                <div class="question" id="q7">
+                    <p>7. (سؤال مقارنة): قارن باختصار بين التفاعل على المستوى الجزيئي والمستوى الكتلي من حيث حجم الجسيم (a).</p>
+                    <textarea class="essay-input" placeholder="اكتب إجابتك هنا..."></textarea>
+                    <button class="show-answer-btn" onclick="toggleAnswer('ans7', 'q7')">إظهار الإجابة النموذجية</button>
+                    <div class="model-answer" id="ans7">
+                        <strong>الإجابة النموذجية:</strong><br>
+                        - <strong>المستوى الجزيئي:</strong> يكون حجم الجسيم أصغر بكثير من الطول الموجي (a &Lt; λ) ويحدث التفاعل بشكل مفرد (ذري).<br>
+                        - <strong>المستوى الكتلي:</strong> يكون حجم الجسيم مقارباً أو أكبر من الطول الموجي (a ≈ λ)، وهنا تسود الخصائص المجمعة كالانعكاس والانكسار.
+                    </div>
+                </div>
+
+                <!-- Question 8: Scattering -->
+                <div class="question" id="q8">
+                    <p>8. ما هو التشتت (Scattering)؟</p>
+                    <div class="options">
+                        <div class="option" onclick="checkAnswer(this, true, 'q8')">أ. إعادة توجيه مسار الضوء دون تغيير طوله الموجي.</div>
+                        <div class="option" onclick="checkAnswer(this, false, 'q8')">ب. امتصاص الضوء وتحويله إلى حرارة.</div>
+                        <div class="option" onclick="checkAnswer(this, false, 'q8')">ج. انحناء الضوء نتيجة تغير سرعته بين وسطين.</div>
+                    </div>
+                </div>
+
+                <!-- Question 9: Dispersion -->
+                <div class="question" id="q9">
+                    <p>9. متى يظهر التشتت اللوني (Dispersion) في المادة؟</p>
+                    <div class="options">
+                        <div class="option" onclick="checkAnswer(this, false, 'q9')">أ. عندما تعتمد شدة الإشعاع على عمق المادة.</div>
+                        <div class="option" onclick="checkAnswer(this, true, 'q9')">ب. عندما يعتمد معامل الانكسار (n) على الطول الموجي (λ).</div>
+                        <div class="option" onclick="checkAnswer(this, false, 'q9')">ج. عندما تسقط الفوتونات بزاوية قائمة تماماً.</div>
+                    </div>
+                </div>
+            </div>
+            <div id="quiz-result" style="display: none; margin-top: 1rem; font-size: 1.2rem; font-weight: bold; text-align: center; color: var(--accent-primary);"></div>
+        </section>
+
+    </div>
+
+    <script>
+        // 1. Size Slider Logic
+        const sizeSlider = document.getElementById('size-slider');
+        const sizeText = document.getElementById('size-text');
+        const sizeVisual = document.getElementById('size-visual');
+        
+        function updateSizeVisual() {
+            let val = parseInt(sizeSlider.value);
+            sizeVisual.innerHTML = '';
+            if (val < 40) {
+                sizeText.innerText = 'a ≪ λ (المستوى الجزيئي)';
+                // Draw dots (molecules)
+                for(let i=0; i<5; i++) {
+                    let dot = document.createElement('div');
+                    dot.style = 'width:15px; height:15px; background:var(--electron); border-radius:50%; margin:0 5px;';
+                    sizeVisual.appendChild(dot);
+                }
+            } else {
+                sizeText.innerText = 'a ≈ λ (المستوى الكتلي)';
+                // Draw a solid block
+                let block = document.createElement('div');
+                block.style = 'width:200px; height:80px; background: linear-gradient(45deg, #1e293b, var(--level-line)); border: 2px solid var(--accent-secondary);';
+                sizeVisual.appendChild(block);
+            }
+        }
+        sizeSlider.addEventListener('input', updateSizeVisual);
+        updateSizeVisual();
+
+        // 2. Snell's Law Canvas
+        const canvas = document.getElementById('snell-canvas');
+        const ctx = canvas.getContext('2d');
+        const thSlider = document.getElementById('theta-slider');
+        const n2Slider = document.getElementById('n2-slider');
+        const thVal = document.getElementById('theta-val');
+        const n2Val = document.getElementById('n2-val');
+
+        function drawSnell() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            let w = canvas.width;
+            let h = canvas.height;
+            let cx = w/2;
+            let cy = h/2;
+
+            // Draw medium boundary
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.1)';
+            ctx.fillRect(0, cy, w, h/2);
+            ctx.beginPath();
+            ctx.moveTo(0, cy);
+            ctx.lineTo(w, cy);
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Draw Normal
+            ctx.beginPath();
+            ctx.moveTo(cx, 0);
+            ctx.lineTo(cx, h);
+            ctx.setLineDash([5, 5]);
+            ctx.strokeStyle = '#94a3b8';
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            let theta1Deg = parseFloat(thSlider.value);
+            let n1 = 1; // Air
+            let n2 = parseFloat(n2Slider.value);
+            
+            thVal.innerText = theta1Deg + '°';
+            n2Val.innerText = n2;
+
+            let theta1Rad = theta1Deg * Math.PI / 180;
+            // Snell's Law: n1 * sin(th1) = n2 * sin(th2)
+            let sinTh2 = (n1 * Math.sin(theta1Rad)) / n2;
+            let theta2Rad = Math.asin(sinTh2);
+            
+            // Animated dashes for light paths
+            ctx.setLineDash([10, 10]);
+            ctx.lineDashOffset = -Date.now() / 20;
+
+            // Draw Incident Ray
+            let lineLength = 150;
+            ctx.beginPath();
+            ctx.moveTo(cx - lineLength * Math.sin(theta1Rad), cy - lineLength * Math.cos(theta1Rad));
+            ctx.lineTo(cx, cy);
+            ctx.strokeStyle = '#ef4444'; // Red laser
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // Draw Reflected Ray (theta1 = theta_r)
+            // Reverse dash offset for outward ray
+            ctx.lineDashOffset = Date.now() / 20;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx + lineLength * Math.sin(theta1Rad), cy - lineLength * Math.cos(theta1Rad));
+            ctx.strokeStyle = 'rgba(239, 68, 68, 0.5)'; // Faint Red
+            ctx.stroke();
+
+            // Draw Refracted Ray
+            if (!isNaN(theta2Rad)) {
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(cx + lineLength * Math.sin(theta2Rad), cy + lineLength * Math.cos(theta2Rad));
+                ctx.strokeStyle = '#ef4444';
+                ctx.stroke();
+                
+                // Draw angle arcs
+                ctx.setLineDash([]); // solid lines for arc
+                ctx.beginPath();
+                ctx.arc(cx, cy, 30, Math.PI/2 - theta2Rad, Math.PI/2);
+                ctx.strokeStyle = 'white';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+                ctx.fillStyle = 'white';
+                ctx.fillText((theta2Rad * 180/Math.PI).toFixed(1) + '°', cx + 10, cy + 45);
+            } else {
+                // Total internal reflection (not possible going from 1 to >1, but mathematically safe)
+            }
+            
+            ctx.setLineDash([]); // Reset
+            requestAnimationFrame(drawSnell);
+        }
+        
+        // Remove event listeners since we are animating continuously
+        // thSlider.addEventListener('input', drawSnell);
+        // n2Slider.addEventListener('input', drawSnell);
+        drawSnell();
+
+        // 3. Reflectance Calculator
+        const nrSlider = document.getElementById('nr-slider');
+        const nrVal = document.getElementById('nr-val');
+        const rVal = document.getElementById('r-val');
+
+        nrSlider.addEventListener('input', function() {
+            let nr = parseFloat(this.value);
+            nrVal.innerText = nr.toFixed(2);
+            let r = Math.pow((nr - 1) / (nr + 1), 2);
+            rVal.innerText = (r * 100).toFixed(2) + '%';
+        });
+
+        // 4. Band Gap Animation
+        let bandAnim = false;
+        function playBandAbsorption() {
+            if(bandAnim) return;
+            bandAnim = true;
+            const photon = document.getElementById('band-photon');
+            const electron = document.getElementById('band-electron');
+            const hole = document.getElementById('band-hole');
+
+            // Reset
+            photon.style.opacity = '1';
+            photon.setAttribute('transform', 'translate(0, 220)');
+            electron.setAttribute('cy', '220');
+            hole.style.opacity = '0';
+
+            // Photon moves
+            let start = performance.now();
+            requestAnimationFrame(function step(time) {
+                let p = (time - start) / 1000;
+                if(p > 1) p = 1;
+                photon.setAttribute('transform', `translate(${110 * p}, 220)`);
+                if(p < 1) requestAnimationFrame(step);
+                else {
+                    // Impact
+                    photon.style.opacity = '0';
+                    hole.style.opacity = '1';
+                    
+                    let s2 = performance.now();
+                    requestAnimationFrame(function step2(t) {
+                        let p2 = (t - s2) / 500;
+                        if(p2 > 1) p2 = 1;
+                        let e_ease = p2 < .5 ? 2 * p2 * p2 : -1 + (4 - 2 * p2) * p2;
+                        electron.setAttribute('cy', 220 - (150 * e_ease)); // Jump to Conduction (cy: 70)
+                        if(p2 < 1) requestAnimationFrame(step2);
+                        else bandAnim = false;
+                    });
+                }
+            });
+        }
+
+        // 5. Attenuation
+        const alphaSlider = document.getElementById('alpha-slider');
+        const lightBeam = document.getElementById('light-beam');
+        alphaSlider.addEventListener('input', function() {
+            let alpha = parseFloat(this.value);
+            // using CSS gradient to simulate exponential decay e^(-ax)
+            // smaller alpha -> light travels further (gradient stops further right)
+            let stopPoint = Math.max(0, 100 - (alpha * 100)); 
+            lightBeam.style.background = `linear-gradient(to left, transparent 0%, var(--photon) ${stopPoint}%)`;
+        });
+        
+        // Quiz Logic
+        let answeredQuestions = {};
+        const totalQuestions = 9;
+
+        function checkAnswer(element, isCorrect, qId) {
+            if (answeredQuestions[qId]) return;
+            const options = element.parentElement.children;
+            if (isCorrect) element.classList.add('correct');
+            else {
+                element.classList.add('wrong');
+                for (let opt of options) {
+                    if (opt.getAttribute('onclick') && opt.getAttribute('onclick').includes('true')) opt.classList.add('correct');
+                }
+            }
+            answeredQuestions[qId] = isCorrect;
+            updateScore();
+        }
+
+        function toggleAnswer(ansId, qId) {
+            const ansDiv = document.getElementById(ansId);
+            ansDiv.style.display = ansDiv.style.display === 'block' ? 'none' : 'block';
+            if (!answeredQuestions[qId]) {
+                answeredQuestions[qId] = true;
+                updateScore();
+            }
+        }
+
+        function updateScore() {
+            if (Object.keys(answeredQuestions).length === totalQuestions) {
+                let score = 0;
+                // MCQs are q1 to q5, and q8, q9
+                const mcqs = ['q1', 'q2', 'q3', 'q4', 'q5', 'q8', 'q9'];
+                for (let qId of mcqs) {
+                    if (answeredQuestions[qId] === true) score++;
+                }
+                const resultDiv = document.getElementById('quiz-result');
+                resultDiv.style.display = 'block';
+                resultDiv.innerHTML = `لقد أنهيت الاختبار! 🎉<br> نتيجتك في الأسئلة الاختيارية: ${score} من 7`;
+                if(score === 7) resultDiv.style.color = 'var(--success)';
+                else if(score >= 4) resultDiv.style.color = 'var(--photon)';
+                else resultDiv.style.color = 'var(--error)';
+            }
+        }
+    </script>
+    <script>
+        // --- Intersection Observer for Scroll Animations ---
+        document.addEventListener("DOMContentLoaded", () => {
+            const style = document.createElement('style');
+            style.textContent = `
+                .card { opacity: 0; transform: translateY(40px); transition: all 0.8s ease-out; animation: none !important; }
+                .card.visible { opacity: 1; transform: translateY(0); }
+            `;
+            document.head.appendChild(style);
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if(entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            document.querySelectorAll('.card').forEach(card => observer.observe(card));
+        });
+    </script>
+<script src="ultra_effects.js"></script>
+</body>
+</html>
+
