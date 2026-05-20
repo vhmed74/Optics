@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fluorescence Microscope - ميكروسكوب الفلوروسينس</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.6.0/confetti.browser.min.js"></script>
+    <style>
+        /* Global & Specific Styles for Microscope Page */
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --accent-primary: #38bdf8;
+            --accent-secondary: #c084fc;
+            --photon: #fbbf24;
+            --success: #22c55e;
+            --error: #ef4444;
+            --border-color: #475569;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            
+            --micro-bg: #1a1a2e;
+            --fluor-green: #00ff88;
+            --fluor-blue: #00d4ff;
+            --fluor-red: #ff3366;
+            --glass: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--accent-primary);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--accent-primary);
+        }
+
+        .nav-links a {
+            color: var(--text-main);
+            text-decoration: none;
+            margin-right: 1.5rem;
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--accent-secondary);
+        }
+
+        /* Layout */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Typography */
+        h1, h2, h3 {
+            margin-bottom: 1rem;
+        }
+
+        h2 {
+            color: var(--accent-secondary);
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 0.5rem;
+            margin-top: 2rem;
+        }
+
+        h3 {
+            color: var(--accent-primary);
+            margin-top: 1.5rem;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        /* Buttons */
+        .btn {
+            background: var(--bg-color);
+            color: var(--accent-primary);
+            border: 1px solid var(--accent-primary);
+            padding: 0.5rem 1.5rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+
+        .btn:hover, .btn.active {
+            background: var(--accent-primary);
+            color: #000;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
+        }
+
+        .header-section {
+            text-align: center;
+            padding: 4rem 1rem 2rem;
+            background: linear-gradient(135deg, var(--bg-primary), var(--bg-secondary));
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .header-section h1 {
+            font-size: 3rem;
+            color: var(--fluor-green);
+            text-shadow: 0 0 20px rgba(0,255,136,0.3);
+            margin-bottom: 1rem;
+        }
+
+        .eng-term {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            direction: ltr;
+            display: inline-block;
+            color: var(--accent-secondary);
+            font-weight: 600;
+        }
+
+        /* Stokes Shift Interactive */
+        .stokes-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+            padding: 2rem;
+            background: var(--glass);
+            border-radius: 1rem;
+            margin-top: 1rem;
+        }
+
+        .fluorophore-molecule {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #444, #111);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            transition: all 0.3s;
+        }
+
+        .fluorophore-molecule.excited {
+            background: radial-gradient(circle, var(--fluor-green), #005522);
+            box-shadow: 0 0 40px var(--fluor-green);
+        }
+
+        .light-wave {
+            width: 100px;
+            height: 20px;
+            background: linear-gradient(90deg, transparent, var(--fluor-blue), transparent);
+            border-radius: 10px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .light-wave.incoming {
+            transform: translateX(-20px);
+            background: linear-gradient(90deg, transparent, var(--fluor-blue), transparent);
+        }
+
+        .light-wave.outgoing {
+            transform: translateX(20px);
+            background: linear-gradient(90deg, transparent, var(--fluor-green), transparent);
+        }
+
+        /* Sample Prep Interactive */
+        .prep-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+        
+        .prep-steps::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--glass);
+            z-index: 0;
+        }
+
+        .prep-step {
+            position: relative;
+            z-index: 1;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .prep-step.active {
+            background: var(--accent-primary);
+            border-color: var(--fluor-blue);
+            box-shadow: 0 0 20px rgba(0,212,255,0.4);
+            color: white;
+        }
+
+        .cell-view {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            border: 4px solid #555;
+            margin: 0 auto;
+            position: relative;
+            background: #222;
+            overflow: hidden;
+            transition: all 0.5s;
+        }
+
+        .cell-nucleus {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #444;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 0.5s;
+        }
+
+        /* Light Path Canvas */
+        #light-path-canvas {
+            width: 100%;
+            height: 400px;
+            background: #0a0a1a;
+            border-radius: 1rem;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Grid Cards */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .info-card {
+            background: rgba(255,255,255,0.05);
+            padding: 1.5rem;
+            border-radius: 1rem;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .info-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255,255,255,0.08);
+        }
+
+        .info-card h4 {
+            color: var(--accent-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .technique-box {
+            background: var(--glass);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            border-right: 4px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .technique-box:hover, .technique-box.active {
+            background: rgba(0, 255, 136, 0.1);
+            border-color: var(--fluor-green);
+        }
+        
+        .technique-demo {
+            height: 200px;
+            background: #111;
+            border-radius: 1rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .demo-cell {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: var(--fluor-green);
+            filter: blur(10px);
+            transition: all 0.5s;
+        }
+
+    </style>
+<link rel="stylesheet" href="ultra_style.css">
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo">Dr. Mohamed Tharwat</div>
+        <div class="nav-links">
+            <a href="index.html">الرئيسية</a>
+            <a href="lec3.html">المحاضرة 3</a>
+            <a href="lec4.html">المحاضرة 4</a>
+            <a href="lec5.html">المحاضرة 5</a>
+            <a href="fluorescence_microscope.html" class="active">ميكروسكوب الفلوروسينس</a>
+        </div>
+    </nav>
+
+    <div class="header-section">
+        <h1>Fluorescence Microscope</h1>
+        <p>مقدمة في الفحص المجهري الفلوري والتطبيقات الحيوية</p>
+    </div>
+
+    <main class="container">
+        
+        <!-- 1. Intro & Fluorophores -->
+        <section class="card">
+            <h2>1. مقدمة والفلوروفورات <span class="eng-term">(Fluorophores)</span></h2>
+            <div class="explanation-text" style="padding: 0; background: transparent; border: none;">
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    <div style="background: rgba(255,255,255,0.05); padding: 1rem; border-right: 4px solid var(--accent-secondary); border-radius: 0.5rem;">
+                        <h3 style="color: var(--fluor-blue); margin-bottom: 0.5rem; direction: ltr; text-align: left;">Introduction to Fluorescence Microscopy</h3>
+                        <p>يستخدم الميكروسكوب الفلوري أصباغاً مشعة (Fluorescent dyes) لتصوير تركيبات خلوية محددة. يوفر تبايناً عالياً وحساسية تتجاوز طرق الفحص المجهري التقليدية. وقد أحدثت هذه التقنية ثورة في مجالات مثل <strong>بيولوجيا الخلية، علم الأعصاب، وعلوم المواد</strong>.</p>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.05); padding: 1rem; border-right: 4px solid var(--accent-secondary); border-radius: 0.5rem;">
+                        <h3 style="color: var(--fluor-blue); margin-bottom: 0.5rem; direction: ltr; text-align: left;">Fluorophores: The Key to Fluorescence</h3>
+                        <p><strong>كيف تعمل؟</strong> تقوم بامتصاص الضوء عند طول موجي معين (Excitation) وإصدار ضوء عند طول موجي أطول (Emission).</p>
+                        <p><strong>الخصائص الرئيسية (Key Properties):</strong></p>
+                        <ul>
+                            <li><span class="eng-term">Quantum Yield:</span> يشير إلى كفاءة الفلوروفور.</li>
+                            <li><span class="eng-term">Stokes Shift:</span> يحدد فرق الطول الموجي بين الضوء الممتص والمنبعث.</li>
+                        </ul>
+                        <p><strong>أمثلة (Examples):</strong></p>
+                        <ul>
+                            <li><strong>DAPI:</strong> لصبغ الحمض النووي (DNA).</li>
+                            <li><strong>GFP:</strong> لصبغ البروتينات.</li>
+                            <li><strong>Alexa Fluor:</strong> للأجسام المضادة (Antibodies).</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="interactive-area">
+                <h3>تفاعل <span class="eng-term">Stokes Shift</span></h3>
+                <p style="text-align: center; margin-bottom: 1rem;">اضغط على الزر لتسليط ضوء الإثارة (أزرق) ولاحظ الانبعاث (أخضر).</p>
+                <div class="stokes-container">
+                    <div class="light-wave incoming" id="exc-wave">Excitation</div>
+                    <div class="fluorophore-molecule" id="fluoro-mol">Fluorophore</div>
+                    <div class="light-wave outgoing" id="emi-wave">Emission</div>
+                </div>
+                <button class="btn" onclick="triggerStokes()">إثارة الجزيء (Excite)</button>
+            </div>
+        </section>
+
+        <!-- 2. Sample Preparation -->
+        <section class="card">
+            <h2>2. تجهيز العينة <span class="eng-term">(Sample Preparation)</span></h2>
+            <div class="explanation-text">
+                للحصول على صور فلورية دقيقة، يجب تجهيز العينة بمرورها بعدة خطوات أساسية لضمان الحفاظ عليها والسماح للصبغة بالدخول.
+            </div>
+            
+            <div class="interactive-area">
+                <div class="prep-steps">
+                    <div class="prep-step active" onclick="setPrepStep(1)">1</div>
+                    <div class="prep-step" onclick="setPrepStep(2)">2</div>
+                    <div class="prep-step" onclick="setPrepStep(3)">3</div>
+                    <div class="prep-step" onclick="setPrepStep(4)">4</div>
+                </div>
+
+                <div style="display: flex; flex-wrap: wrap; gap: 2rem; align-items: center;">
+                    <div style="flex: 1; min-width: 250px;">
+                        <div id="prep-text-1" style="display: block;">
+                            <h3 class="eng-term" style="color: var(--accent-primary);">Fixation</h3>
+                            <p><strong>التثبيت:</strong> يحافظ على هياكل الخلية ويمنع تحللها باستخدام مواد كيميائية مثل الفورمالديهايد (Formaldehyde).</p>
+                        </div>
+                        <div id="prep-text-2" style="display: none;">
+                            <h3 class="eng-term" style="color: var(--accent-primary);">Permeabilization</h3>
+                            <p><strong>النفاذية:</strong> يسمح للأصباغ بالدخول إلى داخل الخلايا عن طريق عمل ثقوب في الغشاء الخلوي باستخدام منظفات مثل Triton X-100.</p>
+                        </div>
+                        <div id="prep-text-3" style="display: none;">
+                            <h3 class="eng-term" style="color: var(--accent-primary);">Blocking & Staining</h3>
+                            <p><strong>الحجب والصبغ:</strong> يقلل من الارتباط العشوائي للصبغة (Nonspecific binding)، ثم يتم تعليم الأهداف المحددة باستخدام الفلوروفورات (Fluorophores).</p>
+                        </div>
+                        <div id="prep-text-4" style="display: none;">
+                            <h3 class="eng-term" style="color: var(--accent-primary);">Mounting</h3>
+                            <p><strong>التثبيت النهائي:</strong> يحافظ على العينة جاهزة للتصوير لفترة طويلة باستخدام وسط التثبيت (Mounting medium).</p>
+                        </div>
+                    </div>
+                    <div style="flex: 1; text-align: center;">
+                        <div class="cell-view" id="cell-visual">
+                            <div class="cell-nucleus" id="cell-nuc"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Key Components -->
+        <section class="card">
+            <h2>3. المكونات الأساسية <span class="eng-term">(Key Components)</span></h2>
+            <div class="info-grid" style="margin-bottom: 1.5rem;">
+                <div class="info-card">
+                    <h4 class="eng-term">Light Source</h4>
+                    <p>مصدر الضوء: مصابيح عالية الكثافة أو ليزر لتوفير ضوء الإثارة (Excitation light).</p>
+                </div>
+                <div class="info-card">
+                    <h4 class="eng-term">Filters & Mirror</h4>
+                    <p>فلاتر ومرآة: فلتر الإثارة يختار الطول الموجي، والمرآة (Dichroic) تعكس ضوء الإثارة وتمرر الانبعاث.</p>
+                </div>
+                <div class="info-card">
+                    <h4 class="eng-term">Objective Lens</h4>
+                    <p>العدسة الشيئية: تجمع الفلوروسينس المنبعث وتكبر الصورة.</p>
+                </div>
+                <div class="info-card">
+                    <h4 class="eng-term">Detection</h4>
+                    <p>الكاشف: فلتر الانبعاث يحجب ضوء الإثارة، وتقوم الكاميرا أو PMT بالتقاط الصور.</p>
+                </div>
+            </div>
+
+            <div class="interactive-area">
+                <h3>مسار الضوء <span class="eng-term">(Light Path Simulation)</span></h3>
+                <canvas id="light-path-canvas"></canvas>
+                <div style="text-align: center; margin-top: 1rem;">
+                    <button class="btn" onclick="startLightPath()">تشغيل الميكروسكوب</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Imaging Techniques -->
+        <section class="card">
+            <h2>4. تقنيات التصوير <span class="eng-term">(Imaging Techniques)</span></h2>
+            <div style="display: flex; flex-wrap: wrap; gap: 2rem;">
+                <div style="flex: 1; min-width: 250px;">
+                    <div class="technique-box active" onclick="setTechnique(1, this)">
+                        <h4 class="eng-term">Widefield Microscopy</h4>
+                        <p style="font-size: 0.9em; margin-top: 0.5rem;">يضيء العينة بالكامل، سريع ولكنه يعاني من الضبابية (Blur) بسبب الضوء الخارج عن التركيز.</p>
+                    </div>
+                    <div class="technique-box" onclick="setTechnique(2, this)">
+                        <h4 class="eng-term">Confocal Microscopy</h4>
+                        <p style="font-size: 0.9em; margin-top: 0.5rem;">يستبعد الضوء الخارج عن التركيز للحصول على صور أكثر حدة (Sharper) باستخدام مسح الليزر.</p>
+                    </div>
+                    <div class="technique-box" onclick="setTechnique(3, this)">
+                        <h4 class="eng-term">Two-photon Microscopy</h4>
+                        <p style="font-size: 0.9em; margin-top: 0.5rem;">يستخدم ضوء الأشعة تحت الحمراء للتصوير في الأنسجة العميقة مع ضرر أقل.</p>
+                    </div>
+                    <div class="technique-box" onclick="setTechnique(4, this)">
+                        <h4 class="eng-term">Super-resolution</h4>
+                        <p style="font-size: 0.9em; margin-top: 0.5rem;">يكسر حدود الحيود (Diffraction limits) للوصول إلى دقة نانوية.</p>
+                    </div>
+                </div>
+                <div style="flex: 1;">
+                    <div class="technique-demo">
+                        <div class="demo-cell" id="tech-cell"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Applications & Advances -->
+        <section class="card">
+            <h2>5. التطبيقات والتطورات <span class="eng-term">(Applications & Advances)</span></h2>
+            
+            <h3 style="color: var(--fluor-blue); margin-top: 1rem; direction: ltr;">Applications in Biological Research</h3>
+            <div class="info-grid">
+                <div class="info-card" style="border-top: 3px solid #ff9900;">
+                    <h4>Cell Biology</h4>
+                    <ul style="padding-right: 1rem;">
+                        <li>Protein localization</li>
+                        <li>Organelle dynamics</li>
+                    </ul>
+                </div>
+                <div class="info-card" style="border-top: 3px solid #00ffcc;">
+                    <h4>Neuroscience</h4>
+                    <ul style="padding-right: 1rem;">
+                        <li>Neuronal activity</li>
+                        <li>Brain mapping</li>
+                    </ul>
+                </div>
+                <div class="info-card" style="border-top: 3px solid #ff3366;">
+                    <h4>Immunology & Cancer</h4>
+                    <ul style="padding-right: 1rem;">
+                        <li>Immune cell interactions</li>
+                        <li>Tumor microenvironment</li>
+                    </ul>
+                </div>
+                <div class="info-card" style="border-top: 3px solid #9900ff;">
+                    <h4>Microbiology</h4>
+                    <p style="font-size: 0.9em;">Study bacterial infections and biofilms visually.</p>
+                </div>
+            </div>
+
+            <h3 style="color: var(--fluor-blue); margin-top: 2rem; direction: ltr;">Recent Advances and Future Trends</h3>
+            <div class="info-grid">
+                <div class="info-card">
+                    <h4 class="eng-term">New Fluorophores</h4>
+                    <p>Enhanced brightness and stability for better imaging.</p>
+                </div>
+                <div class="info-card">
+                    <h4 class="eng-term">Multi-photon Microscopy</h4>
+                    <p>Enables imaging deeper than 1mm in tissue.</p>
+                </div>
+                <div class="info-card">
+                    <h4 class="eng-term">Light Sheet Microscopy</h4>
+                    <p>Fast 3D imaging of large biological samples.</p>
+                </div>
+                <div class="info-card">
+                    <h4 class="eng-term">Expansion Microscopy</h4>
+                    <p>Physical sample expansion reveals nanoscale details.</p>
+                </div>
+            </div>
+            
+            <div style="background: rgba(0,255,136,0.1); padding: 1.5rem; border-radius: 1rem; margin-top: 2rem; text-align: center;">
+                <h3 style="color: var(--fluor-green); margin-bottom: 1rem;">Conclusion: The Power of Fluorescence</h3>
+                <p>الفحص المجهري الفلوري هو المحرك الرئيسي للاكتشافات في علوم الحياة. الابتكارات مستمرة لدفع حدود الدقة والعمق، مما يجعله تقنية حيوية لفهم العمليات البيولوجية المعقدة في المستقبل.</p>
+            </div>
+        </section>
+
+        <!-- Quiz Section -->
+        <section class="card">
+            <h2>اختبر نفسك <span class="eng-term">(Quiz)</span></h2>
+            <div id="quiz-container">
+                <!-- Quiz will be injected here -->
+            </div>
+            <div style="text-align: center; margin-top: 2rem;">
+                <button class="btn" onclick="submitQuiz()">تحقق من الإجابات</button>
+            </div>
+            <div id="quiz-result" style="text-align: center; margin-top: 1rem; font-size: 1.2rem; font-weight: bold;"></div>
+        </section>
+        
+    </main>
+
+    <script>
+        // --- Stokes Shift Logic ---
+        function triggerStokes() {
+            const exc = document.getElementById('exc-wave');
+            const mol = document.getElementById('fluoro-mol');
+            const emi = document.getElementById('emi-wave');
+
+            exc.style.opacity = '1';
+            exc.style.transform = 'translateX(0)';
+
+            setTimeout(() => {
+                exc.style.opacity = '0';
+                exc.style.transform = 'translateX(-20px)';
+                mol.classList.add('excited');
+                
+                setTimeout(() => {
+                    mol.classList.remove('excited');
+                    emi.style.opacity = '1';
+                    emi.style.transform = 'translateX(0)';
+                    
+                    setTimeout(() => {
+                        emi.style.opacity = '0';
+                        emi.style.transform = 'translateX(20px)';
+                    }, 1000);
+                }, 800);
+            }, 500);
+        }
+
+        // --- Sample Prep Logic ---
+        function setPrepStep(step) {
+            // Update buttons
+            document.querySelectorAll('.prep-step').forEach((el, index) => {
+                if (index + 1 === step) el.classList.add('active');
+                else el.classList.remove('active');
+            });
+
+            // Update text
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById(`prep-text-${i}`).style.display = (i === step) ? 'block' : 'none';
+            }
+
+            // Update visual
+            const cell = document.getElementById('cell-visual');
+            const nuc = document.getElementById('cell-nuc');
+
+            if (step === 1) { // Fixation
+                cell.style.borderColor = '#888';
+                cell.style.borderStyle = 'solid';
+                nuc.style.background = '#555';
+            } else if (step === 2) { // Permeabilization
+                cell.style.borderStyle = 'dashed';
+                cell.style.borderColor = '#aaa';
+            } else if (step === 3) { // Staining
+                nuc.style.background = 'var(--fluor-blue)';
+                nuc.style.boxShadow = '0 0 20px var(--fluor-blue)';
+            } else if (step === 4) { // Mounting
+                cell.style.background = 'rgba(255,255,255,0.1)';
+                cell.style.borderStyle = 'solid';
+            }
+        }
+
+        // --- Technique Visual Logic ---
+        function setTechnique(type, el) {
+            document.querySelectorAll('.technique-box').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+
+            const cell = document.getElementById('tech-cell');
+            if (type === 1) { // Widefield
+                cell.style.filter = 'blur(15px)';
+                cell.style.background = 'var(--fluor-green)';
+                cell.style.transform = 'scale(1.2)';
+            } else if (type === 2) { // Confocal
+                cell.style.filter = 'blur(1px)';
+                cell.style.background = 'var(--fluor-green)';
+                cell.style.transform = 'scale(1)';
+            } else if (type === 3) { // Two-photon
+                cell.style.filter = 'blur(2px)';
+                cell.style.background = 'var(--fluor-red)';
+                cell.style.transform = 'scale(0.8)';
+            } else if (type === 4) { // Super-res
+                cell.style.filter = 'blur(0)';
+                cell.style.background = 'var(--fluor-blue)';
+                cell.style.transform = 'scale(0.5)';
+            }
+        }
+
+        // --- Light Path Canvas Animation ---
+        const canvas = document.getElementById('light-path-canvas');
+        const ctx = canvas.getContext('2d');
+        
+        function resizeCanvas() {
+            canvas.width = canvas.clientWidth;
+            canvas.height = canvas.clientHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        let pathAnimFrame;
+        let pathProgress = 0;
+
+        function drawMicroscopeComponents() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+
+            // Light Source
+            ctx.fillStyle = '#444';
+            ctx.fillRect(cx - 200, cy - 80, 60, 40);
+            ctx.fillStyle = '#fff';
+            ctx.font = '14px Arial';
+            ctx.fillText('Light Source', cx - 210, cy - 90);
+
+            // Excitation Filter
+            ctx.fillStyle = 'var(--fluor-blue)';
+            ctx.fillRect(cx - 100, cy - 80, 10, 40);
+            ctx.fillText('Excitation Filter', cx - 130, cy - 90);
+
+            // Dichroic Mirror (angled)
+            ctx.save();
+            ctx.translate(cx, cy - 60);
+            ctx.rotate(Math.PI / 4);
+            ctx.fillStyle = '#ccc';
+            ctx.fillRect(-20, -2, 40, 4);
+            ctx.restore();
+            ctx.fillText('Dichroic Mirror', cx + 30, cy - 60);
+
+            // Objective
+            ctx.fillStyle = '#666';
+            ctx.beginPath();
+            ctx.moveTo(cx - 20, cy);
+            ctx.lineTo(cx + 20, cy);
+            ctx.lineTo(cx + 10, cy + 40);
+            ctx.lineTo(cx - 10, cy + 40);
+            ctx.fill();
+            ctx.fillText('Objective', cx + 30, cy + 20);
+
+            // Sample
+            ctx.fillStyle = '#333';
+            ctx.fillRect(cx - 40, cy + 60, 80, 10);
+            ctx.fillStyle = 'var(--fluor-green)';
+            ctx.beginPath();
+            ctx.arc(cx, cy + 55, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillText('Sample', cx + 50, cy + 65);
+
+            // Emission Filter
+            ctx.fillStyle = 'var(--fluor-green)';
+            ctx.fillRect(cx - 20, cy - 140, 40, 10);
+            ctx.fillText('Emission Filter', cx + 30, cy - 135);
+
+            // Detector
+            ctx.fillStyle = '#444';
+            ctx.fillRect(cx - 30, cy - 200, 60, 40);
+            ctx.fillText('Detector / Camera', cx + 40, cy - 180);
+        }
+
+        function drawLightBeam() {
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+
+            if (pathProgress > 0) {
+                // Excitation Beam (Blue)
+                ctx.beginPath();
+                ctx.strokeStyle = 'var(--fluor-blue)';
+                ctx.lineWidth = 4;
+                // Animated dashed lines
+                ctx.setLineDash([8, 8]);
+                ctx.lineDashOffset = -Date.now() / 20;
+                ctx.moveTo(cx - 170, cy - 60);
+                
+                let endX1 = cx - 170 + Math.min(pathProgress, 170);
+                ctx.lineTo(endX1, cy - 60);
+                ctx.stroke();
+
+                if (pathProgress > 170) {
+                    // Reflected down to sample
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy - 60);
+                    let endY2 = cy - 60 + Math.min(pathProgress - 170, 115);
+                    ctx.lineTo(cx, endY2);
+                    ctx.stroke();
+                }
+
+                if (pathProgress > 285) {
+                    // Emission Beam (Green) upwards
+                    ctx.beginPath();
+                    ctx.strokeStyle = 'var(--fluor-green)';
+                    ctx.moveTo(cx, cy + 55);
+                    let endY3 = cy + 55 - Math.min(pathProgress - 285, 215);
+                    ctx.lineTo(cx, endY3);
+                    ctx.stroke();
+                }
+                ctx.setLineDash([]); // Reset dash for other drawings
+            }
+        }
+
+        function animatePath() {
+            drawMicroscopeComponents();
+            drawLightBeam();
+            
+            if (pathProgress < 500) {
+                pathProgress += 5;
+            } else {
+                // Optional: document.getElementById('start-btn').disabled = false;
+            }
+            
+            // Keep animating to show dashed lines moving
+            pathAnimFrame = requestAnimationFrame(animatePath);
+        }
+
+        function startLightPath() {
+            cancelAnimationFrame(pathAnimFrame);
+            pathProgress = 0;
+            animatePath();
+        }
+
+        // Draw initial static state
+        drawMicroscopeComponents();
+
+        // --- Quiz System ---
+        const quizData = [
+            {
+                question: "ما هو دور الـ Dichroic Mirror في ميكروسكوب الفلوروسينس؟",
+                options: [
+                    "يكبر الصورة لتصبح مرئية بوضوح",
+                    "يعكس ضوء الإثارة ويمرر ضوء الانبعاث",
+                    "يقلل من سرعة الضوء",
+                    "يمنع وصول الضوء للكاميرا"
+                ],
+                correct: 1
+            },
+            {
+                question: "في تقنيات التصوير، ما الذي يميز الـ Confocal Microscopy؟",
+                options: [
+                    "سريع جداً ولكنه يعطي صور ضبابية",
+                    "يستخدم ضوء الأشعة تحت الحمراء للتصوير العميق",
+                    "يستبعد الضوء الخارج عن التركيز (Out-of-focus light) لصور حادة",
+                    "يكسر حدود الحيود (Diffraction limits)"
+                ],
+                correct: 2
+            },
+            {
+                question: "ماذا يشير مصطلح Stokes Shift؟",
+                options: [
+                    "الفرق في الطول الموجي بين ضوء الإثارة الممتص والضوء المنبعث",
+                    "نسبة الضوء الممتص إلى الضوء المنعكس",
+                    "تدمير الفلوروفور نتيجة الضوء الزائد",
+                    "زيادة كفاءة العدسة الشيئية"
+                ],
+                correct: 0
+            }
+        ];
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            let html = '';
+            quizData.forEach((q, i) => {
+                html += `
+                    <div class="quiz-question" style="margin-bottom: 1.5rem; background: var(--glass); padding: 1.5rem; border-radius: 1rem;">
+                        <h3 style="margin-bottom: 1rem;">${i + 1}. ${q.question}</h3>
+                        <div class="options-grid" style="display: grid; gap: 0.5rem;">
+                            ${q.options.map((opt, j) => `
+                                <label style="display: block; padding: 0.8rem; background: rgba(0,0,0,0.2); border-radius: 0.5rem; cursor: pointer; border: 1px solid transparent; transition: all 0.2s;">
+                                    <input type="radio" name="q${i}" value="${j}" style="margin-left: 0.5rem;">
+                                    ${opt}
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+
+            // Add interactivity to options
+            document.querySelectorAll('input[type="radio"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    const group = document.getElementsByName(this.name);
+                    group.forEach(r => r.parentElement.style.borderColor = 'transparent');
+                    this.parentElement.style.borderColor = 'var(--accent-primary)';
+                });
+            });
+        }
+
+        function submitQuiz() {
+            let score = 0;
+            quizData.forEach((q, i) => {
+                const selected = document.querySelector(`input[name="q${i}"]:checked`);
+                const questionDiv = document.querySelectorAll('.quiz-question')[i];
+                
+                if (selected) {
+                    if (parseInt(selected.value) === q.correct) {
+                        score++;
+                        questionDiv.style.borderLeft = '4px solid var(--success)';
+                    } else {
+                        questionDiv.style.borderLeft = '4px solid var(--error)';
+                        // Highlight correct
+                        const options = questionDiv.querySelectorAll('label');
+                        options[q.correct].style.color = 'var(--success)';
+                        options[q.correct].style.fontWeight = 'bold';
+                    }
+                } else {
+                    questionDiv.style.borderLeft = '4px solid var(--error)';
+                }
+            });
+
+            const resultDiv = document.getElementById('quiz-result');
+            resultDiv.innerHTML = `النتيجة: ${score} من ${quizData.length}`;
+            
+            if (score === quizData.length) {
+                resultDiv.style.color = 'var(--success)';
+                confetti({
+                    particleCount: 100,
+                    spread: 70,
+                    origin: { y: 0.6 }
+                });
+            } else {
+                resultDiv.style.color = 'var(--error)';
+            }
+        }
+
+        // Initialize
+        renderQuiz();
+
+    </script>
+    <script>
+        // --- Intersection Observer for Scroll Animations ---
+        document.addEventListener("DOMContentLoaded", () => {
+            const style = document.createElement('style');
+            style.textContent = `
+                .card { opacity: 0; transform: translateY(40px); transition: all 0.8s ease-out; animation: none !important; }
+                .card.visible { opacity: 1; transform: translateY(0); }
+            `;
+            document.head.appendChild(style);
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if(entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            document.querySelectorAll('.card').forEach(card => observer.observe(card));
+        });
+    </script>
+<script src="ultra_effects.js"></script>
+</body>
+</html>
+
